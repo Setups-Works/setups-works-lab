@@ -1,14 +1,21 @@
 import nodemailer from "nodemailer";
+import { getServerEnv } from "@/config/env";
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST ?? "smtp.hostinger.com",
-  port: Number(process.env.SMTP_PORT ?? 465),
-  secure: true, // SSL/TLS on port 465
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+function getTransporter() {
+  const env = getServerEnv();
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) {
+    throw new Error("SMTP is not configured (SMTP_HOST, SMTP_USER, SMTP_PASS).");
+  }
+  return nodemailer.createTransport({
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    secure: env.SMTP_PORT === 465,
+    auth: {
+      user: env.SMTP_USER,
+      pass: env.SMTP_PASS,
+    },
+  });
+}
 
 export async function sendEmail({
   to,
@@ -19,8 +26,10 @@ export async function sendEmail({
   subject: string;
   html: string;
 }) {
-  await transporter.sendMail({
-    from: process.env.SMTP_FROM ?? `"Setups Works Lab" <${process.env.SMTP_USER}>`,
+  const env = getServerEnv();
+  const from = env.SMTP_FROM || `"Setups Works Lab" <${env.SMTP_USER}>`;
+  await getTransporter().sendMail({
+    from,
     to,
     subject,
     html,

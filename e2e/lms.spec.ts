@@ -125,7 +125,7 @@ test.describe("public course page", () => {
 
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
     const graphs = blocks.map((b) => JSON.parse(b)["@graph"] as { "@type": string | string[] }[]).flat();
-    const course = graphs.find((n) => n["@type"] === "Course") as {
+    const course = graphs.find((n) => n["@type"] === "Course") as unknown as {
       name: string;
       offers: Record<string, string>;
       syllabusSections: { description: string }[];

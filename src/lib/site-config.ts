@@ -30,16 +30,19 @@ export const getSiteConfig = unstable_cache(
   { revalidate: 60, tags: [SITE_CONFIG_TAG] },
 );
 
+import { getServerEnv } from "@/config/env";
+
 /** Canonical production domain — used when nothing better is configured and to
  *  override Vercel preview URLs that must never appear in canonical/sitemap/OG. */
 const CANONICAL_SITE_URL = "https://labs.setups.works";
 
 /** Merged config with env fallbacks — used for SEO metadata and scripts. */
 export async function getEffectiveConfig() {
+  const env = getServerEnv();
   const cfg = await getSiteConfig();
   const resolvedSiteUrl = resolve(
     cfg.siteUrl,
-    process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL,
+    env.NEXT_PUBLIC_APP_URL ?? env.NEXTAUTH_URL,
   );
   // Never advertise the Vercel preview domain (or an empty value) for SEO —
   // Search Console rejects cross-domain sitemap URLs, so pin the real domain.
@@ -54,12 +57,8 @@ export async function getEffectiveConfig() {
     siteKeywords: cfg.siteKeywords ?? "",
     ogImage: cfg.ogImage ?? "",
     twitterHandle: cfg.twitterHandle ?? "",
-    gaId: resolve(
-      cfg.gaId,
-      process.env.NEXT_PUBLIC_GA_ID ??
-        (process.env.NODE_ENV === "production" ? "G-3QG2R8NKRC" : undefined),
-    ),
-    clarityId: resolve(cfg.clarityId, process.env.NEXT_PUBLIC_CLARITY_ID),
-    gscVerification: resolve(cfg.gscVerification, process.env.GOOGLE_SITE_VERIFICATION),
+    gaId: resolve(cfg.gaId, env.NEXT_PUBLIC_GA_ID || undefined),
+    clarityId: resolve(cfg.clarityId, env.NEXT_PUBLIC_CLARITY_ID || undefined),
+    gscVerification: resolve(cfg.gscVerification, env.GOOGLE_SITE_VERIFICATION || undefined),
   };
 }

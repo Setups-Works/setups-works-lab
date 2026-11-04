@@ -82,6 +82,7 @@ const noStore = [
 ];
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   reactStrictMode: true,
   // Don't advertise the framework/version to scanners.
   poweredByHeader: false,
