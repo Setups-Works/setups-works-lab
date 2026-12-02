@@ -7,7 +7,8 @@ import { PricingCards } from "@/features/subscription/pricing-cards";
 import { getFeatureAccess } from "@/services/feature-access";
 import { buildPricingFeatures } from "@/lib/feature-catalog";
 import { Clock, RefreshCw, HeadphonesIcon, Sparkles } from "@/components/icons";
-import { PageAura } from "@/components/shared/reactbits-kit";
+import { PageAura, Eyebrow, ArrowIcon } from "@/components/shared/reactbits-kit";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { JsonLd } from "@/components/json-ld";
 import { BRAND_KEYWORDS, mergeKeywords, pricingGraph } from "@/lib/seo";
 
@@ -36,34 +37,32 @@ export default async function PricingPage() {
   const featuresByPlan = buildPricingFeatures(await getFeatureAccess());
 
   return (
-    <div className="relative min-h-svh overflow-hidden bg-background">
+    <div className="relative min-h-svh overflow-x-clip bg-[var(--mk-surface)]">
       <JsonLd data={pricingGraph()} />
       <PageAura height={520} />
       <PublicHeader signedIn={signedIn} />
 
       <div className="relative z-10 mx-auto max-w-5xl px-4 py-12 sm:px-6">
         {/* header */}
-        <div className="mb-10 text-center">
-          <span className="inline-flex items-center rounded-full border bg-primary/5 px-3 py-1 text-xs font-semibold text-primary mb-3">
-            Simple, transparent pricing
-          </span>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-            Start free, level up fast
+        <div className="mb-12 text-center">
+          <Eyebrow>Simple, transparent pricing</Eyebrow>
+          <h1 className="mx-auto mt-5 max-w-[860px] text-balance text-[clamp(38px,5vw,64px)]">
+            Start free, <span className="mk-grad-text">level up fast</span>
           </h1>
-          <p className="mt-3 text-muted-foreground max-w-lg mx-auto">
+          <p className="mk-lead mx-auto mt-5 max-w-[560px]">
             Every plan includes a 7-day free trial on paid tiers. No credit card required to start.
           </p>
           {signedIn && (
-            <Link href="/settings#billing" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
-              Manage billing &amp; invoices →
+            <Link href="/settings#billing" className="mk-link mt-5 inline-block">
+              → Manage billing &amp; invoices
             </Link>
           )}
         </div>
 
         {/* Beta banner — shown only when payments are not yet live */}
         {!paymentsEnabled && (
-          <div className="mb-8 rounded-2xl border border-blue-500/30 bg-blue-500/10 p-5 text-center">
-            <div className="mb-2 flex items-center justify-center gap-2 text-sm font-semibold text-blue-400">
+          <div className="mk-card mb-8 p-6 text-center">
+            <div className="mb-2 flex items-center justify-center gap-2 text-sm font-semibold text-[var(--mk-ink)]">
               <Sparkles className="size-4" />
               Paid plans launching soon
             </div>
@@ -74,9 +73,9 @@ export default async function PricingPage() {
             </p>
             <Link
               href="/beta/join"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-500/15 px-4 py-2 text-sm font-bold text-blue-400 transition-colors hover:bg-blue-500/25"
+              className="mk-btn mk-btn-sun mt-4 !px-5 !py-3 !text-[15px]"
             >
-              Claim your free beta spot →
+              <ArrowIcon className="size-4" />Claim your free beta spot
             </Link>
           </div>
         )}
@@ -86,20 +85,20 @@ export default async function PricingPage() {
         {/* trust badges */}
         <div className="mt-12 flex flex-wrap justify-center gap-6 text-sm text-muted-foreground">
           <span className="flex items-center gap-2">
-            <Clock className="size-4 text-primary" />
+            <Clock className="size-4 text-[#FFAA00]" />
             {paymentsEnabled ? "Secure payments via Razorpay" : "Online payments coming soon"}
           </span>
           <span className="flex items-center gap-2">
-            <RefreshCw className="size-4 text-primary" /> Cancel anytime, no questions asked
+            <RefreshCw className="size-4 text-[#FFAA00]" /> Cancel anytime, no questions asked
           </span>
           <span className="flex items-center gap-2">
-            <HeadphonesIcon className="size-4 text-primary" /> Priority support on Plus
+            <HeadphonesIcon className="size-4 text-[#FFAA00]" /> Priority support on Plus
           </span>
         </div>
 
         {/* FAQ */}
         <div className="mt-14 mx-auto max-w-2xl">
-          <h2 className="text-xl font-bold text-center mb-6">Frequently asked questions</h2>
+          <h2 className="mk-h2 mb-8 !text-[clamp(26px,3vw,36px)]">Frequently asked questions</h2>
           <div className="space-y-3">
             {[
               { q: "Do I need a credit card for the free trial?", a: "No. Your 7-day free trial starts without any payment. You'll only be charged if you subscribe after the trial." },
@@ -108,17 +107,18 @@ export default async function PricingPage() {
               { q: "When will paid plans launch?", a: "We're setting up secure payment infrastructure and will launch paid plans soon. Join the beta in the meantime to get the Go Plan free for 30 days." },
               { q: "Can I get a refund?", a: "We offer a 3-day refund window from the date of payment. Contact support and we'll process it right away." },
             ].map(({ q, a }) => (
-              <details key={q} className="group rounded-xl border p-4 cursor-pointer">
-                <summary className="flex items-center justify-between font-medium text-sm list-none">
+              <details key={q} className="mk-faq rounded-lg border px-6 py-1">
+                <summary className="flex min-h-14 items-center justify-between gap-4 text-[17px]">
                   {q}
-                  <span className="ml-2 text-muted-foreground transition-transform group-open:rotate-180">↓</span>
+                  <span aria-hidden className="mk-chev text-[var(--mk-muted)] transition-transform">↓</span>
                 </summary>
-                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{a}</p>
+                <p className="mb-4 text-[16px] leading-relaxed text-[var(--mk-muted)]">{a}</p>
               </details>
             ))}
           </div>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

@@ -73,8 +73,7 @@ export default function AboutPage() {
   return (
     <InfoLayout>
       <JsonLd data={founderLd} />
-      <span className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight text-[#006bff]">
-        <span className="size-1.5 rounded-full bg-[#006bff]" /> About us
+      <span className="mk-eb"><span aria-hidden className="mk-eb-mark" /> About us
       </span>
       <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
         Building the fastest path to your next offer
@@ -88,7 +87,7 @@ export default function AboutPage() {
       </p>
 
       {/* mission */}
-      <section className="mt-12 rounded-2xl border bg-card p-6 sm:p-8">
+      <section className="mt-12 mk-card p-6 sm:p-8">
         <h2 className="text-lg font-bold">Our mission</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           Great engineering opportunities shouldn&apos;t hinge on who can afford
@@ -101,7 +100,7 @@ export default function AboutPage() {
       {/* values */}
       <section className="mt-8 grid gap-4 sm:grid-cols-3">
         {VALUES.map(({ icon: Icon, title, text }) => (
-          <div key={title} className="rounded-2xl border bg-card p-5">
+          <div key={title} className="mk-card p-5">
             <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10">
               <Icon className="size-4.5 text-primary" />
             </span>
@@ -114,7 +113,7 @@ export default function AboutPage() {
       </section>
 
       {/* company */}
-      <section className="mt-8 rounded-2xl border bg-card p-6 sm:p-8">
+      <section className="mt-8 mk-card p-6 sm:p-8">
         <div className="flex items-center gap-2">
           <Building2 className="size-5 text-primary" />
           <h2 className="text-lg font-bold">The company</h2>
@@ -129,7 +128,7 @@ export default function AboutPage() {
         </p>
 
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="flex items-start gap-3 rounded-xl border bg-background p-4">
+          <div className="flex items-start gap-3 rounded-lg border bg-background p-4">
             <Code2 className="mt-0.5 size-4 text-primary" />
             <div>
               <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -151,7 +150,7 @@ export default function AboutPage() {
               </dd>
             </div>
           </div>
-          <div className="flex items-start gap-3 rounded-xl border bg-background p-4">
+          <div className="flex items-start gap-3 rounded-lg border bg-background p-4">
             <Building2 className="mt-0.5 size-4 text-primary" />
             <div>
               <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -160,7 +159,7 @@ export default function AboutPage() {
               <dd className="text-sm font-medium">Setups Works</dd>
             </div>
           </div>
-          <div className="flex items-start gap-3 rounded-xl border bg-background p-4">
+          <div className="flex items-start gap-3 rounded-lg border bg-background p-4">
             <Mail className="mt-0.5 size-4 text-primary" />
             <div>
               <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -176,7 +175,7 @@ export default function AboutPage() {
               </dd>
             </div>
           </div>
-          <div className="flex items-start gap-3 rounded-xl border bg-background p-4">
+          <div className="flex items-start gap-3 rounded-lg border bg-background p-4">
             <Phone className="mt-0.5 size-4 text-primary" />
             <div>
               <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -193,7 +192,7 @@ export default function AboutPage() {
       </section>
 
       {/* cta */}
-      <section className="mt-8 flex flex-col items-center gap-3 rounded-2xl border bg-primary/5 p-8 text-center">
+      <section className="mt-8 flex flex-col items-center gap-3 rounded-lg border bg-primary/5 p-8 text-center">
         <Heart className="size-5 fill-red-500 text-red-500" />
         <h2 className="text-lg font-bold">Want to talk to us?</h2>
         <p className="max-w-md text-sm text-muted-foreground">

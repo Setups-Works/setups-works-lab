@@ -5,7 +5,7 @@ import { APP_NAME } from "@/lib/constants";
 import { Sparkles, TrendingUp, Check } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-const ACCENT = "#006bff";
+const ACCENT = "#2563EB";
 
 const CATEGORIES = [
   { key: "new", label: "New", icon: Sparkles, color: ACCENT },
@@ -46,11 +46,7 @@ export function ChangelogView({ releases }: { releases: Release[] }) {
     <>
       {/* header */}
       <div className="mb-8">
-        <span
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight"
-          style={{ color: ACCENT }}
-        >
-          <span className="size-1.5 rounded-full" style={{ background: ACCENT }} />
+        <span className="mk-eb"><span aria-hidden className="mk-eb-mark" />
           Changelog
         </span>
         <h1 className="mt-3 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">

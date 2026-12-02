@@ -14,14 +14,14 @@ export function CourseCard({ course, href }: { course: CourseCardData; href: str
   return (
     <Link
       href={href}
-      className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-[#006bff]/50"
+      className="group flex flex-col overflow-hidden mk-card transition-transform hover:-translate-y-0.5"
     >
       <div className={cn("relative aspect-video w-full", course.thumbnailUrl ? "bg-muted" : PLACEHOLDER_BG)}>
         {course.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={course.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover" />
         ) : (
-          <div className="flex size-full items-center justify-center text-[#006bff]/60">
+          <div className="flex size-full items-center justify-center text-[var(--mk-subtle)]">
             <GraduationCap className="size-12" />
           </div>
         )}
@@ -32,7 +32,7 @@ export function CourseCard({ course, href }: { course: CourseCardData; href: str
           {course.level && <Badge variant="outline" className={levelStyle()}>{course.level}</Badge>}
           {course.category && <Badge variant="outline" className={CATEGORY_STYLE}>{course.category}</Badge>}
         </div>
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-[#006bff]">{course.title}</h3>
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-[var(--mk-muted)]">{course.title}</h3>
         {course.instructorName && <p className="text-xs text-muted-foreground">{course.instructorName}</p>}
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
           {course.ratingCount > 0 && course.ratingAvg != null && (
@@ -52,7 +52,7 @@ export function CourseCard({ course, href }: { course: CourseCardData; href: str
           )}
         </div>
         <div className="flex items-baseline gap-2">
-          <span className="text-base font-bold text-[#006bff]">{formatPrice(course.priceInr)}</span>
+          <span className="text-lg font-light tracking-[-0.02em] text-[var(--mk-ink)]">{formatPrice(course.priceInr)}</span>
           {off > 0 && course.compareAtInr != null && (
             <span className="text-xs text-muted-foreground line-through">{formatPrice(course.compareAtInr)}</span>
           )}

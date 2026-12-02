@@ -199,10 +199,16 @@ const Particles: React.FC<ParticlesProps> = ({
     let lastTime = performance.now();
     let elapsed = 0;
 
+    // Skip GPU work while off-screen or in a background tab.
+    let onScreen = true;
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; });
+    io.observe(container);
+
     const update = (t: number) => {
       animationFrameId = requestAnimationFrame(update);
       const delta = t - lastTime;
       lastTime = t;
+      if (!onScreen || document.hidden) return;
       elapsed += delta * speed;
 
       program.uniforms.uTime.value = elapsed * 0.001;
@@ -232,6 +238,7 @@ const Particles: React.FC<ParticlesProps> = ({
         container.removeEventListener('mousemove', handleMouseMove);
       }
       cancelAnimationFrame(animationFrameId);
+      io.disconnect();
       if (container.contains(gl.canvas)) {
         container.removeChild(gl.canvas);
       }

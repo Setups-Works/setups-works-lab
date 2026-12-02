@@ -1,13 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useSession } from "@/lib/auth-client";
-import { useTheme } from "next-themes";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
   ArrowUpRight,
   BarChart3,
   Bot,
@@ -15,23 +12,18 @@ import {
   ChevronDown,
   Code2,
   FileText,
-  Flame,
   GraduationCap,
   Map,
-  Menu,
   Sparkles,
   Star,
   Terminal,
-  Trophy,
   Users,
   X,
-  Zap,
 } from "@/components/icons";
-import { Button } from "@/components/ui/button";
-import { Logo } from "@/components/shared/logo";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { DifficultyBadge } from "@/components/shared/difficulty-badge";
-import { APP_NAME, APP_VERSION, LANGUAGES } from "@/lib/constants";
+import { ArrowIcon, Eyebrow, Reveal, SectionHead } from "@/components/shared/reactbits-kit";
+import { useSession } from "@/lib/auth-client";
+import { APP_NAME, LANGUAGES } from "@/lib/constants";
 import { FAQS, type Faq } from "./faqs";
 import { LEARN_FEATURES, LEARN_STEPS, type LandingLearn } from "./lms-content";
 import { formatPrice } from "@/lib/plans";
@@ -51,38 +43,15 @@ import {
   SiSwift,
 } from "react-icons/si";
 import type { IconType } from "react-icons";
-import { FaLinkedin, FaInstagram } from "react-icons/fa6";
 import { cn } from "@/lib/utils";
-
-/* ── ReactBits (SSR-safe: static imports) ─────────────────────────── */
-import SplitText from "@/components/reactbits/SplitText";
-import RotatingText from "@/components/reactbits/RotatingText";
-import ShinyText from "@/components/reactbits/ShinyText";
-import GradientText from "@/components/reactbits/GradientText";
-import RBCountUp from "@/components/reactbits/CountUp";
-import StarBorder from "@/components/reactbits/StarBorder";
-import SpotlightCard from "@/components/reactbits/SpotlightCard";
-import AnimatedContent from "@/components/reactbits/AnimatedContent";
-import LogoLoop from "@/components/reactbits/LogoLoop";
-import GlassIcons from "@/components/reactbits/GlassIcons";
-import ClickSpark from "@/components/reactbits/ClickSpark";
-import Magnet from "@/components/reactbits/Magnet";
 import { HeroCompiler } from "./hero-compiler";
-
-/* ── ReactBits (WebGL / window at mount: client-only) ─────────────── */
-const Aurora = dynamic(() => import("@/components/reactbits/Aurora"), { ssr: false });
-const Particles = dynamic(() => import("@/components/reactbits/Particles"), { ssr: false });
-const MagicBento = dynamic(() => import("@/components/reactbits/MagicBento"), { ssr: false });
-const GlassSurface = dynamic(() => import("@/components/reactbits/GlassSurface"), { ssr: false });
-const DotGrid = dynamic(() => import("@/components/reactbits/DotGrid"), { ssr: false });
+import { MarketingHeader, MarketingFooter } from "./chrome";
 
 const PricingCards = dynamic(
   () => import("@/features/subscription/pricing-cards").then((m) => m.PricingCards),
   {
     ssr: false,
-    loading: () => (
-      <div className="h-96 animate-pulse rounded-2xl border border-black/[0.08] bg-black/[0.03] dark:border-white/10 dark:bg-white/[0.04]" />
-    ),
+    loading: () => <div className="mk-card h-96 animate-pulse" />,
   },
 );
 
@@ -110,166 +79,106 @@ export interface LandingProblem {
   acceptanceRate: number | null;
 }
 
-/* ── dual-theme design tokens ─────────────────────────────────────── */
-const ACCENT = "#006bff";
-const ACCENT_L = "#4d9bff";
-/** Page backgrounds used by canvas overlays (marquee fades) per theme. */
-const BG_DARK = "#030308";
-const BG_LIGHT = "#f7f8fb";
-
-const pageCls = "bg-[#f7f8fb] text-neutral-900 dark:bg-[#030308] dark:text-neutral-50";
-const glass =
-  "border border-black/[0.08] bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-white/[0.05]";
-const glassCard =
-  "rounded-2xl border border-black/[0.08] bg-white/80 dark:border-white/10 dark:bg-white/[0.04]";
-const inkHead = "text-neutral-900 dark:text-white";
-const inkSub = "text-neutral-600 dark:text-neutral-400";
-const inkFaint = "text-neutral-500 dark:text-neutral-500";
-const lineCls = "border-black/[0.06] dark:border-white/[0.07]";
-const hoverRow = "hover:bg-black/[0.03] dark:hover:bg-white/[0.05]";
-
-const SOCIALS = [
-  { label: "GitHub", href: "https://github.com/Setups-Works/setups-works-lab", Icon: null },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/codeforge-ai/", Icon: FaLinkedin },
-  { label: "Instagram", href: "https://www.instagram.com/codeforgeai.io/", Icon: FaInstagram },
-] as const;
-
 /* ── data ─────────────────────────────────────────────────────────── */
 
 const REBRAND_BAR_KEY = "swl-rebrand-bar-dismissed";
 
-const NAV = [
-  ["Features", "#features"],
-  ["Workflow", "#workflow"],
-  ["AI Suite", "#ai"],
-  ["Problems", "/problems"],
-  ["Pricing", "#pricing"],
-  ["FAQ", "#faq"],
-] as const;
-
 const STATS = [
-  { value: 500, suffix: "+", label: "Problems solved daily" },
-  { value: 12, suffix: "", label: "Languages supported" },
-  { value: 9, suffix: "", label: "AI-powered tools" },
-  { value: 27, suffix: "+", label: "Platform features" },
+  { value: 500, suffix: "+", label: "Problems solved daily", color: "#2563EB" },
+  { value: 12, suffix: "", label: "Languages supported", color: "#FF2E7E" },
+  { value: 9, suffix: "", label: "AI-powered tools", color: "#06B6D4" },
+  { value: 27, suffix: "+", label: "Platform features", color: "#FFAA00" },
 ];
 
 const COMPANY_LOGOS = ["Google", "Meta", "Amazon", "Microsoft", "Netflix", "Uber", "Atlassian", "Apple"];
-
-const ROTATING_WORDS = ["interviews", "algorithms", "frontend", "contests", "system design"];
+const LOGO_STYLES: [number, string][] = [[600, "-.02em"], [700, ".12em"], [400, "0"], [300, "-.03em"], [600, ".06em"], [700, "-.04em"], [400, ".02em"], [500, ".1em"]];
 
 const AI_TOOLS = [
-  { icon: GraduationCap, label: "Learning Coach", desc: "Personalized guidance for your weak areas", color: "blue" },
-  { icon: Users, label: "Pair Programmer", desc: "Conversational, real-time coding help", color: "indigo" },
-  { icon: Map, label: "Roadmap Generator", desc: "A study path toward your target role", color: "purple" },
-  { icon: FileText, label: "Resume Analyzer", desc: "Feedback tuned to engineering roles", color: "green" },
-  { icon: Code2, label: "Code Reviewer", desc: "Correctness, style and edge cases", color: "orange" },
-  { icon: BarChart3, label: "Complexity Visualizer", desc: "Big-O for any snippet, explained", color: "red" },
+  { icon: GraduationCap, label: "Learning Coach", short: "Coach", desc: "Personalized guidance for your weak areas", c: "#2563EB" },
+  { icon: Users, label: "Pair Programmer", short: "Pair", desc: "Conversational, real-time coding help", c: "#7C3AED" },
+  { icon: Map, label: "Roadmap Generator", short: "Roadmap", desc: "A study path toward your target role", c: "#C81E5B" },
+  { icon: FileText, label: "Resume Analyzer", short: "Resume", desc: "Feedback tuned to engineering roles", c: "#0F766E" },
+  { icon: Code2, label: "Code Reviewer", short: "Review", desc: "Correctness, style and edge cases", c: "#B45309" },
+  { icon: BarChart3, label: "Complexity Visualizer", short: "Big-O", desc: "Big-O for any snippet, explained", c: "#0E7490" },
 ];
 
-/** Feature cards rendered by MagicBento (always on the dark band). */
-const BENTO_CARDS = [
-  { color: "#070b16", label: "Editor", title: "VS Code-style workspace", description: "Monaco editor with Vim mode, IntelliSense and instant verdicts." },
-  { color: "#070b16", label: "AI", title: "Live AI mentor", description: "Progressive hints that see your code — never the full answer." },
-  { color: "#070b16", label: "Visualize", title: "See your code run", description: "Run your solution and watch it animate step by step — correct or wrong, it shows you exactly what your code does." },
-  { color: "#070b16", label: "Compiler", title: "Instant online compiler", description: "A blank editor for 12 languages with custom stdin, real stdout/stderr and runtime + memory stats. Plus a Web mode: HTML/CSS/JS, React with npm packages, and Next.js — right in the browser." },
-  { color: "#070b16", label: "Memory", title: "Spaced repetition", description: "SM-2 resurfaces problems right before you forget them, so patterns stick for the long term." },
-  { color: "#070b16", label: "Compete", title: "Contests & streaks", description: "Leaderboards, XP, badges and a GitHub-style heatmap." },
-  { color: "#070b16", label: "Insights", title: "Skill analytics", description: "Weakness detection shows exactly where to focus next." },
+/** Product cards (design §5.7): striped category panel → eyebrow → H3 → body. */
+const FEATURES = [
+  { tag: "EDITOR", title: "VS Code-style workspace", body: "Monaco editor with Vim mode, IntelliSense and instant verdicts.", c1: "#8DB8FF", c2: "#2563EB", ink: "#1E4FD0", mock: "SOLUTION.PY", rows: [["Language", "Python"], ["Vim mode", "On"], ["Verdict", "Accepted"]] },
+  { tag: "AI MENTOR", title: "Live AI mentor", body: "Progressive hints that see your code — never the full answer.", c1: "#FFB3CF", c2: "#FF2E7E", ink: "#C81E5B", mock: "HINT 2 OF 4", rows: [["Sees your code", "Yes"], ["Full answer", "Never"], ["Streams", "Live"]] },
+  { tag: "VISUALIZE", title: "See your code run", body: "Run your solution and watch it animate step by step — correct or wrong, it shows you exactly what your code does.", c1: "#8BE9F5", c2: "#06B6D4", ink: "#0E7490", mock: "STEP 3 OF 12", rows: [["Compare", "8 and 1"], ["Action", "Swap"], ["Verdict", "Correct"]] },
+  { tag: "COMPILER", title: "Instant online compiler", body: "A blank editor for 12 languages with custom stdin, real stdout/stderr and runtime + memory stats. Plus a Web mode: HTML/CSS/JS, React with npm packages, and Next.js — right in the browser.", c1: "#FFE877", c2: "#FFAA00", ink: "#8A5A00", mock: "RUN RESULT", rows: [["Languages", "12"], ["Runtime", "14 ms"], ["Memory", "9.2 MB"]] },
+  { tag: "MEMORY", title: "Spaced repetition", body: "SM-2 resurfaces problems right before you forget them, so patterns stick for the long term.", c1: "#C4B5FD", c2: "#7C3AED", ink: "#5B21B6", mock: "NEXT REVIEW", rows: [["Two Sum", "in 3 days"], ["LRU Cache", "tomorrow"], ["Graph BFS", "today"]] },
+  { tag: "COMPETE", title: "Contests & streaks", body: "Leaderboards, XP, badges and a GitHub-style heatmap.", c1: "#86EFAC", c2: "#16A34A", ink: "#15803D", mock: "YOUR STREAK", rows: [["Current", "94 days"], ["Rank", "Top 3%"], ["XP today", "+120"]] },
+  { tag: "INSIGHTS", title: "Skill analytics", body: "Weakness detection shows exactly where to focus next.", c1: "#FDBA74", c2: "#EA580C", ink: "#B45309", mock: "ACCEPTANCE", rows: [["Arrays", "91%"], ["DP", "34%"], ["Graphs", "19%"]] },
 ];
 
 const TESTIMONIALS = [
-  { name: "Priya S.", role: "SDE @ FAANG", avatar: "P", quote: "The AI mentor is the closest thing to a senior engineer next to you. Finally internalized sliding window." },
-  { name: "Marcus T.", role: "Frontend Engineer", avatar: "M", quote: "Every other platform ignores frontend folks. The sandbox challenges with AI design review are exactly what I needed." },
-  { name: "Aditi R.", role: "CS Student", avatar: "A", quote: "94-day streak and counting — went from failing easies to clearing mediums in one sitting." },
-  { name: "Rohan K.", role: "Backend Dev → SDE-2", avatar: "R", quote: "Pair Programmer plus spaced repetition changed how I retain algorithms. Stopped forgetting patterns." },
-  { name: "Sara M.", role: "Final Year Student", avatar: "S", quote: "Generated my entire 8-week study plan in 30 seconds. It even accounted for my weak topics." },
-  { name: "James L.", role: "Senior SDE", avatar: "J", quote: "Weakness detection put my graph acceptance at 20%. Three weeks later it's 85%. Data-driven practice works." },
+  { name: "Priya S.", role: "SDE @ FAANG", avatar: "P", tag: "AI MENTOR", bg: "radial-gradient(100% 80% at 80% 0%,#7A1F2B,#1B1F25 70%)", quote: "The AI mentor is the closest thing to a senior engineer next to you. Finally internalized sliding window." },
+  { name: "Marcus T.", role: "Frontend Engineer", avatar: "M", tag: "FRONTEND", bg: "radial-gradient(100% 80% at 80% 0%,#1F3F7A,#1B1F25 70%)", quote: "Every other platform ignores frontend folks. The sandbox challenges with AI design review are exactly what I needed." },
+  { name: "Aditi R.", role: "CS Student", avatar: "A", tag: "STREAKS", bg: "radial-gradient(100% 80% at 80% 0%,#1F6B56,#1B1F25 70%)", quote: "94-day streak and counting — went from failing easies to clearing mediums in one sitting." },
+  { name: "Rohan K.", role: "Backend Dev → SDE-2", avatar: "R", tag: "SPACED REPETITION", bg: "radial-gradient(100% 80% at 80% 0%,#6B4A1F,#1B1F25 70%)", quote: "Pair Programmer plus spaced repetition changed how I retain algorithms. Stopped forgetting patterns." },
+  { name: "Sara M.", role: "Final Year Student", avatar: "S", tag: "STUDY PLANNER", bg: "radial-gradient(100% 80% at 80% 0%,#5B1F7A,#1B1F25 70%)", quote: "Generated my entire 8-week study plan in 30 seconds. It even accounted for my weak topics." },
+  { name: "James L.", role: "Senior SDE", avatar: "J", tag: "ANALYTICS", bg: "radial-gradient(100% 80% at 80% 0%,#1F5B7A,#1B1F25 70%)", quote: "Weakness detection put my graph acceptance at 20%. Three weeks later it's 85%. Data-driven practice works." },
 ];
 
 // FAQs live in ./faqs so the home page can also emit FAQPage JSON-LD (SEO).
 
 const STEPS = [
-  { n: "01", title: "Create your free account", body: "Sign up with email, Google or GitHub. Pick your track: DSA, Frontend, or both. Takes 30 seconds." },
-  { n: "02", title: "Solve, practice, and learn", body: "Code in a full editor. The AI mentor gives hints. Spaced repetition locks in patterns." },
-  { n: "03", title: "Level up and get hired", body: "Earn XP, keep streaks, climb leaderboards, and walk into any interview prepared." },
-];
-
-const FOOTER_COLS = [
-  { heading: "Platform", links: [{ label: "Problems", href: "/problems" }, { label: "Challenges", href: "/challenges" }, { label: "Contests", href: "/contests" }, { label: "Roadmaps", href: "/roadmaps" }, { label: "Leaderboard", href: "/leaderboard" }] },
-  { heading: "AI Tools", links: [{ label: "Learning Coach", href: "/ai-tools" }, { label: "Pair Programmer", href: "/ai-tools" }, { label: "Study Planner", href: "/ai-tools" }, { label: "Resume Analyzer", href: "/ai-tools" }] },
-  { heading: "Community", links: [{ label: "Forum", href: "/forum" }, { label: "Discussions", href: "/discuss" }, { label: "Notes", href: "/notes" }, { label: "Company Prep", href: "/companies" }] },
-  { heading: "Legal", links: [{ label: "Terms", href: "/terms" }, { label: "Privacy", href: "/privacy" }, { label: "Changelog", href: "/changelog" }, { label: "Status", href: "/status" }, { label: "Design", href: "/design-guidelines" }, { label: "Feedback", href: "/feedback" }] },
+  { n: "01", title: "Create your free account", body: "Sign up with email, Google or GitHub. Pick your track: DSA, Frontend, or both. Takes 30 seconds.", bg: "linear-gradient(160deg,#3B4A6B,#1B1F25)" },
+  { n: "02", title: "Solve, practice, and learn", body: "Code in a full editor. The AI mentor gives hints. Spaced repetition locks in patterns.", bg: "linear-gradient(160deg,#2F5D4A,#14201A)" },
+  { n: "03", title: "Level up and get hired", body: "Earn XP, keep streaks, climb leaderboards, and walk into any interview prepared.", bg: "linear-gradient(160deg,#6B4A3B,#1F1714)" },
 ];
 
 /* ── helpers ──────────────────────────────────────────────────────── */
 
-/** True once we know the browser can create a WebGL context — the ogl-based
- *  backgrounds (Aurora/Particles) throw without one, so we skip them instead
- *  of letting the whole page hit the error boundary. */
-function useWebGL(): boolean {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    try {
-      const canvas = document.createElement("canvas");
-      setOk(!!(canvas.getContext("webgl2") || canvas.getContext("webgl")));
-    } catch {
-      setOk(false);
-    }
-  }, []);
-  return ok;
-}
-
-/** Resolved theme after mount (SSR-safe): defaults to dark until hydrated. */
-function useIsLight(): boolean {
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  return mounted && resolvedTheme === "light";
-}
-
-function Reveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+/** Light count-up (no deps): animates once when scrolled into view. */
+function CountUp({ to, duration = 1.4 }: { to: number; duration?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
+  const [n, setN] = useState(reduce ? to : 0);
+  useEffect(() => {
+    if (!inView || reduce) {
+      if (reduce) setN(to);
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (t: number) => {
+      const p = Math.min(1, (t - t0) / (duration * 1000));
+      setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, reduce, to, duration]);
+  return <span ref={ref}>{n}</span>;
+}
+
+/** Two-row-capable logo marquee: duplicated track, translateX(-50%), pause on hover. */
+function Marquee({ items, reverse, label }: { items: { key: string; node: ReactNode }[]; reverse?: boolean; label: string }) {
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay, ease: [0.175, 0.885, 0.32, 1.1] }}
-    >
-      {children}
-    </motion.div>
+    <div className="mk-mq-wrap overflow-hidden" role="group" aria-label={label}>
+      <div className={cn("mk-mq", reverse && "mk-mq-r")}>
+        {[0, 1].map((copy) =>
+          items.map((it) => (
+            <div key={`${copy}-${it.key}`} className="mk-mq-cell" aria-hidden={copy === 1 || undefined}>
+              {it.node}
+            </div>
+          )),
+        )}
+      </div>
+    </div>
   );
 }
 
-function SectionHead({ eyebrow, title, sub, dark }: { eyebrow: string; title: ReactNode; sub?: string; dark?: boolean }) {
-  return (
-    <Reveal className="mx-auto max-w-2xl px-4 text-center">
-      <span className={cn("inline-flex items-center gap-2 rounded-full px-3.5 py-1", dark ? "border border-white/10 bg-white/[0.05] backdrop-blur-xl" : glass)}>
-        <span className="size-1.5 rounded-full" style={{ background: ACCENT_L }} />
-        <ShinyText text={eyebrow} speed={3.5} className="text-[12px] font-medium tracking-wide" />
-      </span>
-      <h2 className={cn("mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl", dark ? "text-white" : inkHead)}>{title}</h2>
-      {sub && <p className={cn("mt-3 text-base sm:text-lg", dark ? "text-neutral-400" : inkSub)}>{sub}</p>}
-    </Reveal>
-  );
-}
+/* ── mock visuals (token-driven: work on light, dark and inverted cards) ── */
 
-function slowScrollTo(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const target = el.getBoundingClientRect().top + window.scrollY - 88;
-  window.scrollTo({ top: target, behavior: "smooth" });
-}
-
-/* ── mock visuals (theme-aware) ───────────────────────────────────── */
-
-const mockShell =
-  "overflow-hidden rounded-xl border border-black/[0.08] bg-white dark:border-white/10 dark:bg-[#0a0e1a]";
-const mockBar = "flex items-center gap-1.5 border-b border-black/[0.06] px-4 py-3 dark:border-white/10";
-const mockText = "text-neutral-700 dark:text-neutral-300";
-const mockMeta = "text-neutral-500 dark:text-neutral-400";
+const mockShell = "overflow-hidden rounded-lg border border-[var(--mk-line)] bg-[var(--mk-card)]";
+const mockBar = "flex items-center gap-1.5 border-b border-[var(--mk-line)] px-4 py-2.5";
+const mockText = "text-[var(--mk-ink-2)]";
+const mockMeta = "text-[var(--mk-muted)]";
 const mockDots = (
   <>
     <span className="size-2.5 rounded-full bg-[#ff5f57]" />
@@ -277,16 +186,18 @@ const mockDots = (
     <span className="size-2.5 rounded-full bg-[#28c840]" />
   </>
 );
+const sunBadge = "inline-flex items-center gap-1 rounded-[3px] px-2 py-0.5 text-[10px] font-bold text-[#0e1013]";
+const sunBg: CSSProperties = { background: "linear-gradient(76deg,#ffd02e,#ffaa00)" };
 
 function EditorMock() {
   return (
-    <div className={cn(mockShell, "shadow-[0_24px_80px_rgba(0,40,120,0.18)] dark:shadow-[0_24px_80px_rgba(0,40,120,0.35)]")}>
+    <div className={mockShell}>
       <div className={mockBar}>
         {mockDots}
-        <span className={cn("ml-2 font-mono text-xs", inkFaint)}>solution.py</span>
-        <span className="ml-auto rounded-md px-1.5 py-0.5 text-[10px] font-medium text-white" style={{ background: ACCENT }}>AI</span>
+        <span className={cn("ml-2 font-mono text-xs", mockMeta)}>solution.py</span>
+        <span className={cn("ml-auto", sunBadge)} style={sunBg}>AI</span>
       </div>
-      <pre tabIndex={0} className={cn("overflow-x-auto p-4 font-mono text-[11.5px] leading-relaxed sm:p-5 sm:text-[12.5px]", mockText)}>
+      <pre tabIndex={0} className={cn("overflow-x-auto p-4 font-mono text-[12px] leading-relaxed sm:p-5 sm:text-[12.5px]", mockText)}>
 {`def maxProfit(prices):
     min_price = float("inf")
     max_profit = 0
@@ -295,8 +206,8 @@ function EditorMock() {
         max_profit = max(max_profit, price - min_price)
     return max_profit`}
       </pre>
-      <div className={cn("flex items-center gap-2 border-t border-black/[0.06] px-5 py-3 text-xs dark:border-white/10", mockMeta)}>
-        <Check className="size-4" style={{ color: ACCENT }} />
+      <div className={cn("flex items-center gap-2 border-t border-[var(--mk-line)] px-5 py-3 text-xs", mockMeta)}>
+        <Check className="size-4 text-[#16a34a]" />
         12/12 test cases passed · 48 ms · beats 97%
       </div>
     </div>
@@ -308,8 +219,8 @@ function CompilerMock() {
     <div className={mockShell}>
       <div className={mockBar}>
         {mockDots}
-        <span className={cn("ml-2 font-mono text-xs", inkFaint)}>main.py</span>
-        <span className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium text-white" style={{ background: ACCENT }}>Run ▶</span>
+        <span className={cn("ml-2 font-mono text-xs", mockMeta)}>main.py</span>
+        <span className={cn("ml-auto", sunBadge)} style={sunBg}>Run ▶</span>
       </div>
       <pre tabIndex={0} className={cn("overflow-x-auto px-5 py-4 font-mono text-[12px] leading-relaxed", mockText)}>
 {`name = input()
@@ -317,14 +228,14 @@ print(f"Hello, {name}!")
 for i in range(3):
     print(i * i)`}
       </pre>
-      <div className="border-t border-black/[0.06] bg-neutral-950 px-5 py-3 font-mono text-[11.5px] leading-relaxed text-neutral-300 dark:border-white/10 dark:bg-black/60">
+      <div className="border-t border-[var(--mk-line)] bg-[#0e1013] px-5 py-3 font-mono text-[11.5px] leading-relaxed text-neutral-300">
         <div className="text-neutral-400">{"// output"}</div>
         <div>Hello, Ada!</div>
         <div>0</div>
         <div>1</div>
         <div>4</div>
       </div>
-      <div className={cn("flex items-center gap-2 border-t border-black/[0.06] px-5 py-2.5 text-xs dark:border-white/10", mockMeta)}>
+      <div className={cn("flex items-center gap-2 border-t border-[var(--mk-line)] px-5 py-2.5 text-xs", mockMeta)}>
         <span className="size-1.5 rounded-full bg-[#28c840]" />
         exited 0 · 14 ms · 9.2 MB
       </div>
@@ -333,12 +244,14 @@ for i in range(3):
 }
 
 function MentorChatMock() {
+  const me = "ml-10 rounded-lg rounded-br-sm bg-[var(--mk-surface-3)] px-3.5 py-2.5 text-[13px] text-[var(--mk-ink)]";
+  const ai = "mr-8 rounded-lg rounded-bl-sm px-3.5 py-2.5 text-[13px] font-medium text-[#0e1013]";
   return (
     <div className={cn(mockShell, "space-y-2.5 p-4")}>
-      <div className="ml-10 rounded-xl rounded-br-sm bg-neutral-100 px-3.5 py-2.5 text-xs text-neutral-800 dark:bg-[#1c2740] dark:text-neutral-100">Why is this O(n²)?</div>
-      <div className="mr-8 rounded-xl rounded-bl-sm px-3.5 py-2.5 text-xs text-white" style={{ background: ACCENT }}>Think about what you re-compute on every pass. What structure gives O(1) lookups?</div>
-      <div className="ml-10 rounded-xl rounded-br-sm bg-neutral-100 px-3.5 py-2.5 text-xs text-neutral-800 dark:bg-[#1c2740] dark:text-neutral-100">A hash map of complements!</div>
-      <div className="mr-8 rounded-xl rounded-bl-sm px-3.5 py-2.5 text-xs text-white" style={{ background: ACCENT }}>Exactly — one pass, O(n). Try it, then we can talk edge cases. ✓</div>
+      <div className={me}>Why is this O(n²)?</div>
+      <div className={ai} style={sunBg}>Think about what you re-compute on every pass. What structure gives O(1) lookups?</div>
+      <div className={me}>A hash map of complements!</div>
+      <div className={ai} style={sunBg}>Exactly — one pass, O(n). Try it, then we can talk edge cases. ✓</div>
     </div>
   );
 }
@@ -349,9 +262,9 @@ function AnalyticsMock() {
       <div className="space-y-2.5">
         {[["Arrays", 91], ["Strings", 78], ["DP", 34], ["Graphs", 19]].map(([t, v]) => (
           <div key={t as string}>
-            <div className={cn("mb-1 flex justify-between text-[11px]", mockMeta)}><span>{t}</span><span>{v as number}%</span></div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/10">
-              <div className="h-full rounded-full" style={{ width: `${v}%`, background: `linear-gradient(90deg, ${ACCENT}, ${ACCENT_L})` }} />
+            <div className={cn("mb-1 flex justify-between text-[11px]", mockMeta)}><span>{t}</span><span className="tabular-nums">{v as number}%</span></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-[var(--mk-surface-3)]">
+              <div className="h-full rounded-full" style={{ width: `${v}%`, background: "linear-gradient(90deg,#FFD400,#FF9500)" }} />
             </div>
           </div>
         ))}
@@ -359,7 +272,7 @@ function AnalyticsMock() {
       <div className="mt-4 grid grid-cols-12 gap-1">
         {Array.from({ length: 24 }).map((_, i) => {
           const on = [2, 3, 4, 7, 8, 9, 13, 14, 16, 17, 21, 22].includes(i);
-          return <span key={i} className={cn("aspect-square rounded-[3px]", !on && "bg-black/[0.06] dark:bg-white/10")} style={on ? { background: ACCENT } : undefined} />;
+          return <span key={i} className={cn("aspect-square rounded-[3px]", !on && "bg-[var(--mk-surface-3)]")} style={on ? { background: "#FFAA00" } : undefined} />;
         })}
       </div>
     </div>
@@ -373,7 +286,7 @@ const VIZ_FRAMES = [
   { arr: [2, 5, 1, 6, 8], hi: [4], note: "Largest bubbled to the end ✓" },
 ];
 
-/** Auto-cycling mini algorithm visualizer for the workflow stack. */
+/** Auto-cycling mini algorithm visualizer (respects reduced motion). */
 function VisualizerMock() {
   const [i, setI] = useState(0);
   const reduce = useReducedMotion();
@@ -384,13 +297,11 @@ function VisualizerMock() {
   }, [reduce]);
   const f = VIZ_FRAMES[i];
   return (
-    <div className={cn(mockShell, "shadow-[0_24px_80px_rgba(0,40,120,0.18)] dark:shadow-[0_24px_80px_rgba(0,40,120,0.35)]")}>
+    <div className={mockShell}>
       <div className={mockBar}>
         {mockDots}
         <span className={cn("ml-2 font-mono text-xs", mockMeta)}>visualizer.run</span>
-        <span className="ml-auto inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium text-white" style={{ background: ACCENT }}>
-          <Sparkles className="size-2.5" /> live
-        </span>
+        <span className={cn("ml-auto", sunBadge)} style={sunBg}><Sparkles className="size-2.5" /> live</span>
       </div>
       <div className="p-5">
         <div className="flex h-28 items-end justify-center gap-2">
@@ -402,11 +313,8 @@ function VisualizerMock() {
                   layout
                   animate={{ height: 20 + (v / 8) * 80 }}
                   transition={{ type: "spring", stiffness: 300, damping: 26 }}
-                  className={cn(
-                    "flex w-7 items-start justify-center rounded-md pt-1 text-[11px] font-semibold tabular-nums",
-                    active ? "text-white" : "text-neutral-700 dark:text-neutral-200",
-                  )}
-                  style={{ background: active ? ACCENT : `${ACCENT}26` }}
+                  className="flex w-7 items-start justify-center rounded-[4px] pt-1 text-[11px] font-semibold tabular-nums text-[#0e1013]"
+                  style={{ background: active ? "linear-gradient(#FFD400,#FF9500)" : "var(--mk-surface-3)", color: active ? "#0e1013" : "var(--mk-ink-2)" }}
                 >
                   {v}
                 </motion.div>
@@ -415,20 +323,20 @@ function VisualizerMock() {
             );
           })}
         </div>
-        <p className={cn("mt-3 rounded-md bg-black/[0.04] px-3 py-1.5 text-center text-[11px] dark:bg-white/[0.06]", mockText)}>
-          {f.note}
-        </p>
+        <p className={cn("mt-3 rounded bg-[var(--mk-surface-3)] px-3 py-1.5 text-center text-[11px]", mockText)}>{f.note}</p>
       </div>
     </div>
   );
 }
 
+/** Floating white mini-card over the hero showcase (design §6). */
 function FloatChip({ className, children, delay = 0 }: { className?: string; children: ReactNode; delay?: number }) {
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={cn("absolute z-10 hidden items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium shadow-[0_12px_40px_rgba(0,0,0,0.15)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)] lg:flex", glass, inkHead, className)}
-      animate={reduce ? undefined : { y: [0, -7, 0] }}
+      className={cn("mk-card absolute z-10 hidden items-center gap-2 px-3.5 py-2 text-xs font-semibold lg:flex", className)}
+      style={{ boxShadow: "0 0 0 4px rgba(255,255,255,.42), 0 0 0 4.5px rgba(10,14,24,.22)" }}
+      animate={reduce ? undefined : { y: [0, -6, 0] }}
       transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut", delay }}
     >
       {children}
@@ -436,19 +344,43 @@ function FloatChip({ className, children, delay = 0 }: { className?: string; chi
   );
 }
 
+/** Metric pill (design §6): crossfades through the headline stats every ~4s. */
+function MetricPill() {
+  const reduce = useReducedMotion();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (reduce) return;
+    const t = setInterval(() => setI((n) => (n + 1) % STATS.length), 4000);
+    return () => clearInterval(t);
+  }, [reduce]);
+  const s = STATS[i];
+  return (
+    <div
+      className="relative inline-flex min-h-[34px] max-w-full flex-wrap items-center justify-center gap-x-3 gap-y-0.5 overflow-hidden rounded-full border px-4 py-1.5 text-[12px] font-semibold tracking-[0.06em]"
+      style={{ borderColor: "var(--mk-line)", color: "var(--mk-ink)" }}
+      aria-live="off"
+    >
+      <span className="size-2.5 rounded-[2px]" style={{ background: s.color }} />
+      <span>{APP_NAME.toUpperCase()}</span>
+      <span className="h-4 w-px" style={{ background: "var(--mk-line)" }} />
+      <span className="text-[13px] tabular-nums" style={{ color: s.color }}>{s.value}{s.suffix}</span>
+      <span className="uppercase" style={{ color: "var(--mk-muted)" }}>{s.label}</span>
+      {!reduce && <span key={i} className="mk-anim absolute bottom-0 left-0 h-[2px]" style={{ background: s.color, animation: "mk-progress 4s linear forwards" }} />}
+    </div>
+  );
+}
+
 /* ── page ─────────────────────────────────────────────────────────── */
 
 export function Landing({ problems, totalProblems, featuresByPlan, paymentsEnabled, learn, extraFaqs = [] }: { problems: LandingProblem[]; totalProblems: number; featuresByPlan?: Record<"free" | "go" | "plus", { text: string; included: boolean }[]>; paymentsEnabled?: boolean; learn?: LandingLearn; extraFaqs?: Faq[] }) {
   const faqs = [...FAQS, ...extraFaqs];
-  const navItems = learn ? ([...NAV.slice(0, 3), ["Courses", "#learn"], ...NAV.slice(3)] as readonly (readonly [string, string])[]) : NAV;
   // Read auth on the client so the page itself can be statically rendered (no
   // per-request server work) — the header CTA hydrates to the right state.
   const { data: session } = useSession();
   const signedIn = !!session?.user;
   const ctaHref = signedIn ? "/dashboard" : "/register";
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [showRebrand, setShowRebrand] = useState(true);
+  const [active, setActive] = useState(0);
   useEffect(() => {
     try {
       if (localStorage.getItem(REBRAND_BAR_KEY)) setShowRebrand(false);
@@ -460,421 +392,251 @@ export function Landing({ problems, totalProblems, featuresByPlan, paymentsEnabl
       localStorage.setItem(REBRAND_BAR_KEY, "1");
     } catch {}
   }, []);
-  const webgl = useWebGL();
-  const isLight = useIsLight();
 
-  const bg = isLight ? BG_LIGHT : BG_DARK;
-  const particleColors = isLight ? [ACCENT, "#9dbdf5"] : [ACCENT_L, "#ffffff"];
-
-  const navClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-    const href = e.currentTarget.getAttribute("href") ?? "";
-    if (href.startsWith("#")) {
-      e.preventDefault();
-      slowScrollTo(href.slice(1));
-      setMobileMenu(false);
-    }
-  }, []);
-
-  const langLogos = LANGUAGES.slice(0, 12).map((lang) => {
+  const langItems = LANGUAGES.slice(0, 12).map((lang, i) => {
     const Icon = LANG_ICONS[lang.id];
     return {
+      key: lang.id,
       node: (
-        <span className={cn("inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-medium", glass, inkSub)}>
-          {Icon ? <Icon className="size-3.5" style={{ color: ACCENT }} aria-hidden /> : null}
-          {lang.label}
-        </span>
+        <>
+          {Icon ? <Icon className="size-5 text-[#FFAA00]" aria-hidden /> : null}
+          <span style={{ fontWeight: LOGO_STYLES[i % 8][0], letterSpacing: LOGO_STYLES[i % 8][1] }}>{lang.label}</span>
+        </>
       ),
-      title: lang.label,
     };
   });
-
-  const companyLogos = COMPANY_LOGOS.map((name) => ({
-    node: <span className="text-sm font-medium text-neutral-400 transition-colors hover:text-neutral-700 dark:text-neutral-600 dark:hover:text-neutral-300">{name}</span>,
-    title: name,
+  const companyItems = COMPANY_LOGOS.map((name, i) => ({
+    key: name,
+    node: <span style={{ fontWeight: LOGO_STYLES[i][0], letterSpacing: LOGO_STYLES[i][1] }}>{name}</span>,
   }));
 
-  const primaryBtn = "h-9 rounded-xl bg-neutral-900 px-4 text-white hover:bg-neutral-700 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200";
-  const outlineBtn = "rounded-[18px] border-black/[0.12] bg-white/60 text-neutral-700 backdrop-blur hover:bg-black/[0.04] hover:text-neutral-900 dark:border-white/[0.16] dark:bg-white/[0.04] dark:text-neutral-200 dark:hover:bg-white/10 dark:hover:text-white";
+  const promo = showRebrand ? (
+    <div style={{ background: "var(--mk-bar)", color: "#fff", fontSize: 14 }}>
+      <div className="mk-wrap relative flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 py-3 pr-12">
+        <span className="rounded-[3px] border border-dashed border-[#8a8f99] px-2 py-[3px] text-[12px] font-bold tracking-[0.06em]">REBRAND</span>
+        <span className="text-[#d5d8de]">CodeForge AI is now <strong className="font-semibold text-white">Setups Works Lab</strong><span className="hidden sm:inline"> — same platform, new name and home at labs.setups.works</span></span>
+        <Link href="/changelog" className="font-semibold text-white underline-offset-4 hover:underline">→ Learn more</Link>
+        <button type="button" onClick={dismissRebrand} aria-label="Dismiss announcement" className="absolute right-4 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded hover:bg-white/15">
+          <X className="size-4" />
+        </button>
+      </div>
+    </div>
+  ) : null;
+
+  const stripe = (c1: string, c2: string) => ({ "--c1": c1, "--c2": c2 }) as CSSProperties;
 
   return (
-    <ClickSpark sparkColor={isLight ? ACCENT : ACCENT_L} sparkSize={9} sparkRadius={18} sparkCount={8} duration={450}>
-    <div className={cn("min-h-screen antialiased selection:bg-[#006bff]/30", pageCls)}>
-
-      {/* ── REBRAND ANNOUNCEMENT ───────────────────────────────────── */}
-      {showRebrand && (
-        <div className="fixed inset-x-0 top-0 z-[60] flex h-9 items-center justify-center gap-2 bg-[#006bff] px-10 text-xs font-medium text-white sm:text-[13px]">
-          <Sparkles className="hidden size-3.5 shrink-0 sm:block" aria-hidden />
-          <p className="truncate">
-            CodeForge AI is now <strong className="font-semibold">Setups Works Lab</strong>
-            <span className="hidden sm:inline"> — same platform, new name and home at labs.setups.works</span>
-          </p>
-          <Link href="/changelog" className="hidden shrink-0 underline underline-offset-2 hover:no-underline min-[420px]:inline">
-            Learn more
-          </Link>
-          <button
-            type="button"
-            onClick={dismissRebrand}
-            aria-label="Dismiss announcement"
-            className="absolute right-2 inline-flex size-7 items-center justify-center rounded-md hover:bg-white/15"
-          >
-            <X className="size-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* ── FLOATING GLASS NAV ─────────────────────────────────────── */}
-      <header className={cn("fixed inset-x-0 z-50 px-3 pt-3 sm:px-4", showRebrand ? "top-9" : "top-0")}>
-        <div className={cn("mx-auto flex h-14 max-w-5xl items-center justify-between rounded-2xl px-3 sm:px-5", glass, "bg-white/80 dark:bg-[#0a0e1a]/70")}>
-          <Logo />
-          <nav className={cn("hidden items-center gap-6 text-sm md:flex", inkSub)}>
-            {navItems.map(([label, href]) => (
-              <a key={label} href={href} onClick={navClick} className="transition-colors hover:text-neutral-900 dark:hover:text-white">
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="hidden min-[360px]:inline-flex">
-              <ThemeToggle />
-            </span>
-            {signedIn ? (
-              <Button asChild size="sm" className={primaryBtn}>
-                <Link href="/dashboard">Dashboard <ArrowRight className="size-4" /></Link>
-              </Button>
-            ) : (
-              <>
-                <Button asChild variant="ghost" size="sm" className={cn("hidden h-9 rounded-xl px-3 sm:inline-flex", inkSub, "hover:bg-black/[0.05] hover:text-neutral-900 dark:hover:bg-white/10 dark:hover:text-white")}>
-                  <Link href="/login">Sign In</Link>
-                </Button>
-                <Button asChild size="sm" className={primaryBtn}>
-                  <Link href="/register">Get Started</Link>
-                </Button>
-              </>
-            )}
-            <button className={cn("md:hidden", inkSub)} onClick={() => setMobileMenu(!mobileMenu)} aria-label="Menu">
-              {mobileMenu ? <X className="size-5" /> : <Menu className="size-5" />}
-            </button>
-          </div>
-        </div>
-        <AnimatePresence>
-          {mobileMenu && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-              className={cn("mx-auto mt-2 max-w-5xl overflow-hidden rounded-2xl md:hidden", glass, "bg-white/90 dark:bg-[#0a0e1a]/90")}
-            >
-              <nav className="flex flex-col gap-1 p-3">
-                {navItems.map(([label, href]) => (
-                  <a key={label} href={href} onClick={navClick} className={cn("rounded-xl px-3 py-2.5 text-sm", inkSub, hoverRow)}>{label}</a>
-                ))}
-              </nav>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </header>
+    <div className="min-h-screen overflow-x-clip bg-[var(--mk-surface)] text-[var(--mk-ink)] antialiased selection:bg-[#FFD400]/40">
+      <MarketingHeader promo={promo} />
 
       <main>
-        {/* ── HERO (centered · Aurora + Particles) ──────────────────── */}
-        <section className="relative overflow-hidden">
-          {/* CSS glow fallback so the hero never looks flat without WebGL */}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(65%_60%_at_50%_0%,rgba(0,107,255,0.14),transparent)] dark:bg-[radial-gradient(65%_60%_at_50%_0%,rgba(0,107,255,0.20),transparent)]" />
-          {webgl && (
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[640px] opacity-40 dark:opacity-75">
-              <Aurora colorStops={["#00224d", "#006bff", "#7cc4ff"]} amplitude={1.1} blend={0.55} speed={0.7} />
-            </div>
-          )}
-          {webgl && (
-            <div aria-hidden className="pointer-events-none absolute inset-0">
-              <Particles
-                key={isLight ? "l" : "d"}
-                particleColors={particleColors}
-                particleCount={150}
-                particleSpread={11}
-                speed={0.06}
-                particleBaseSize={70}
-                moveParticlesOnHover={false}
-                alphaParticles
-                disableRotation
-              />
-            </div>
-          )}
-
-          <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-14 pt-32 text-center sm:pb-20 sm:pt-40">
-            <Reveal>
-              <span className={cn("inline-flex items-center gap-2 rounded-full px-4 py-1.5", glass)}>
-                <Sparkles className="size-3.5 shrink-0" style={{ color: ACCENT }} />
-                <ShinyText text="27+ features · 9 AI tools · 100% free" speed={3} className="text-[12px] sm:text-[13px]" />
-              </span>
-            </Reveal>
-
-            <h1 className={cn("font-display mt-7 text-balance text-4xl font-semibold leading-[1.1] tracking-[-0.03em] sm:text-6xl sm:leading-[1.06]", inkHead)}>
-              <SplitText
-                text="Master coding"
-                tag="span"
-                className="inline"
-                splitType="chars"
-                delay={24}
-                duration={0.8}
-                from={{ opacity: 0, y: 30 }}
-                to={{ opacity: 1, y: 0 }}
-                threshold={0}
-                rootMargin="0px"
-                textAlign="center"
-              />
-              <span className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
-                <RotatingText
-                  texts={ROTATING_WORDS}
-                  mainClassName="inline-flex overflow-hidden rounded-2xl px-3 py-0.5 text-white sm:px-4 sm:py-1"
-                  staggerFrom="last"
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  exit={{ y: "-120%" }}
-                  staggerDuration={0.02}
-                  splitLevelClassName="overflow-hidden"
-                  transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                  rotationInterval={2400}
-                  style={{ background: `linear-gradient(135deg, ${ACCENT}, #0050c0)` }}
-                />
-                <span>with AI.</span>
-              </span>
+        {/* ── HERO ───────────────────────────────────────────────────── */}
+        <section className="relative text-center" style={{ padding: "clamp(56px,8vw,104px) 0 56px" }}>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(55%_70%_at_50%_0%,var(--mk-glow),transparent)]" />
+          <div className="mk-wrap relative">
+            <Reveal><MetricPill /></Reveal>
+            <h1 className="mx-auto mt-7 max-w-[1000px] text-balance text-[clamp(38px,5.4vw,72px)] text-[var(--mk-ink)]">
+              Master coding interviews <span className="mk-grad-text">with AI.</span>
             </h1>
-
-            <p className={cn("mt-6 max-w-xl text-pretty text-base leading-relaxed sm:text-lg", inkSub)}>
-              <strong className={cn("font-semibold", inkHead)}>{APP_NAME}</strong> combines LeetCode-style problems, an online compiler, AI pair programming, spaced repetition and skill analytics — all free.
-            </p>
-
-            <div className="mt-9 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-              <Magnet padding={60} magnetStrength={7} wrapperClassName="w-full sm:w-auto" innerClassName="block">
-                <StarBorder as={Link} href={ctaHref} color={ACCENT_L} speed="5s" className="block w-full text-center sm:w-auto">
-                  <span className="inline-flex items-center gap-2 text-base font-medium">
-                    Start for Free <ArrowRight className="size-4" />
-                  </span>
-                </StarBorder>
-              </Magnet>
-              <Button asChild variant="outline" size="lg" className={cn("h-12 w-full px-6 text-base sm:w-auto", outlineBtn)}>
-                <Link href="/compiler">Try the Compiler</Link>
-              </Button>
-            </div>
-
-            <div className={cn("mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm", inkSub)}>
-              {["No credit card", "12 languages", "Instant compiler", "9 AI tools"].map((item) => (
-                <span key={item} className="flex items-center gap-1.5">
-                  <Check className="size-4" style={{ color: ACCENT }} /> {item}
-                </span>
-              ))}
-            </div>
+            <Reveal delay={0.06}>
+              <p className="mk-lead mx-auto mt-6 max-w-[730px]">
+                <strong className="font-semibold text-[var(--mk-ink)]">{APP_NAME}</strong> combines LeetCode-style problems, an online compiler, AI pair programming, spaced repetition and skill analytics — all free.
+              </p>
+            </Reveal>
+            <Reveal delay={0.12}>
+              <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+                <Link href={ctaHref} className="mk-btn mk-btn-sun"><ArrowIcon />Start for Free</Link>
+                <Link href="/compiler" className="mk-btn mk-btn-ghost" style={{ padding: "16px 24px", height: "auto", fontSize: 16 }}>Try the Compiler</Link>
+              </div>
+              <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-[14px] text-[var(--mk-muted)]">
+                {["No credit card", "12 languages", "Instant compiler", "9 AI tools"].map((item) => (
+                  <li key={item} className="flex items-center gap-1.5"><Check className="size-4 text-[#FFAA00]" aria-hidden /> {item}</li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
 
-          {/* hero showcase — a REAL working JS playground in a glass frame */}
-          <div className="relative mx-auto max-w-3xl px-4 pb-16 sm:pb-24">
-            <AnimatedContent distance={80} duration={0.9} scale={0.96}>
-              <div className="relative">
-                <div aria-hidden className="absolute -inset-6 rounded-[28px] bg-[radial-gradient(60%_70%_at_50%_30%,rgba(0,107,255,0.14),transparent)] blur-xl dark:bg-[radial-gradient(60%_70%_at_50%_30%,rgba(0,107,255,0.22),transparent)]" />
-                <div className={cn("relative rounded-2xl p-2", glass)}>
+          {/* showcase: a REAL working JS playground inside the striped frame */}
+          <div className="mk-wrap relative mt-14">
+            <Reveal>
+              <div className="relative mx-auto max-w-[920px]">
+                <div className="mk-frame text-left" style={{ padding: "clamp(16px,4vw,48px)" }}>
                   <HeroCompiler />
                 </div>
-                <FloatChip className="-left-8 top-16" delay={0.2}>
-                  <Flame className="size-4" style={{ color: ACCENT }} /> 94-day streak
-                </FloatChip>
-                <FloatChip className="-right-8 top-1/2" delay={1}>
-                  <Bot className="size-4" style={{ color: ACCENT }} /> AI hint ready
-                </FloatChip>
-                <FloatChip className="-bottom-5 -left-4" delay={1.6}>
-                  <Trophy className="size-4" style={{ color: ACCENT }} /> Top 3% rank
-                </FloatChip>
+                <FloatChip className="-left-10 top-20" delay={0.2}><span className="size-2 rounded-full bg-[#FFAA00]" /> 94-day streak</FloatChip>
+                <FloatChip className="-right-10 top-1/2" delay={1}><Bot className="size-4 text-[#FFAA00]" /> AI hint ready</FloatChip>
+                <FloatChip className="-bottom-4 -left-6" delay={1.6}><span className="mk-chip mk-chip-ok">Top 3%</span> rank</FloatChip>
               </div>
-            </AnimatedContent>
-
-            {/* stats — GlassSurface bar on desktop, glass tiles on mobile */}
-            <div className="mt-10 sm:mt-12">
-              <div className="hidden md:block">
-                <GlassSurface width="100%" height={86} borderRadius={22} backgroundOpacity={isLight ? 0.35 : 0.07}>
-                  <div className="flex w-full items-center justify-around px-6">
-                    {STATS.map((s) => (
-                      <div key={s.label} className="text-center">
-                        <p className={cn("text-2xl font-semibold tabular-nums", inkHead)}>
-                          <RBCountUp to={s.value} duration={1.6} />{s.suffix}
-                        </p>
-                        <p className={cn("mt-0.5 text-[11px]", inkSub)}>{s.label}</p>
-                      </div>
-                    ))}
-                  </div>
-                </GlassSurface>
-              </div>
-              <div className="grid grid-cols-2 gap-3 md:hidden">
-                {STATS.map((s) => (
-                  <div key={s.label} className={cn(glassCard, "p-4 text-center")}>
-                    <p className={cn("text-xl font-semibold tabular-nums", inkHead)}>
-                      <RBCountUp to={s.value} duration={1.4} />{s.suffix}
-                    </p>
-                    <p className={cn("mt-0.5 text-[11px]", inkSub)}>{s.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* marquees */}
-          <div className={cn("border-t py-5", lineCls)}>
-            <LogoLoop logos={langLogos} speed={50} logoHeight={34} gap={14} pauseOnHover fadeOut fadeOutColor={bg} ariaLabel="Supported programming languages" />
-          </div>
-          <div className={cn("border-t py-6", lineCls)}>
-            <p className={cn("mb-4 text-center text-[13px]", inkFaint)}>Engineers at world-class companies practice here</p>
-            <LogoLoop logos={companyLogos} speed={30} direction="right" logoHeight={20} gap={56} fadeOut fadeOutColor={bg} ariaLabel="Companies whose engineers practice here" />
+            </Reveal>
           </div>
         </section>
 
-        {/* ── FEATURES · MAGIC BENTO (always a dark band) ───────────── */}
-        <section id="features" className="relative overflow-hidden bg-[#050508] py-16 sm:py-24">
-          <SectionHead
-            dark
-            eyebrow="FEATURES"
-            title={
-              <GradientText colors={[ACCENT_L, "#7cc4ff", "#ffffff", ACCENT_L]} animationSpeed={6}>
-                27+ features. Zero paywalls.
-              </GradientText>
-            }
-            sub="One platform for algorithms, the instant compiler, AI tools, community and analytics."
-          />
-          <div className="mx-auto mt-12 max-w-6xl">
-            <MagicBento
-              cards={BENTO_CARDS}
-              glowColor="0, 107, 255"
-              textAutoHide={false}
-              enableSpotlight
-              enableBorderGlow
-              enableStars
-              enableTilt={false}
-              clickEffect
-              enableMagnetism={false}
-              spotlightRadius={320}
-              particleCount={8}
-            />
+        {/* ── MARQUEES ───────────────────────────────────────────────── */}
+        <section aria-label="Languages and companies" style={{ borderTop: "1px solid var(--mk-line)", borderBottom: "1px solid var(--mk-line)" }}>
+          <div className="px-3 py-3 text-center text-[13px] font-semibold uppercase tracking-[0.14em] text-[var(--mk-ink-2)]" style={{ background: "var(--mk-surface-3)", borderBottom: "1px solid var(--mk-line)" }}>
+            12 languages · engineers at world-class companies practice here
+          </div>
+          <div style={{ borderBottom: "1px solid var(--mk-line)" }}><Marquee items={langItems} label="Supported programming languages" /></div>
+          <Marquee items={companyItems} reverse label="Companies whose engineers practice here" />
+        </section>
+
+        {/* stats strip */}
+        <section aria-label="Platform in numbers" style={{ borderBottom: "1px solid var(--mk-line)" }}>
+          <div className="mk-wrap grid grid-cols-2 lg:grid-cols-4">
+            {STATS.map((s, i) => (
+              <div key={s.label} className={cn("px-6 py-9 text-center", i % 2 === 1 && "border-l", i >= 2 && "border-t lg:border-t-0", i > 0 && "lg:border-l")} style={{ borderColor: "var(--mk-line)" }}>
+                <p className="text-[clamp(36px,4vw,48px)] font-light leading-none tracking-[-0.04em] tabular-nums"><CountUp to={s.value} />{s.suffix}</p>
+                <p className="mt-2 text-[13px] text-[var(--mk-muted)]">{s.label}</p>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* ── WORKFLOW · STICKY CARD STACK ──────────────────────────── */}
-        <section id="workflow" className={cn("relative border-t py-16 sm:py-24", lineCls)}>
-          {/* interactive dot-grid backdrop */}
-          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-50 dark:opacity-40">
-            <DotGrid
-              key={isLight ? "l" : "d"}
-              dotSize={2.5}
-              gap={26}
-              baseColor={isLight ? "#dbe6fb" : "#12203c"}
-              activeColor={ACCENT}
-              proximity={110}
-              shockRadius={220}
-              shockStrength={4}
-            />
-          </div>
-          <div className="relative">
-            <SectionHead eyebrow="THE WORKFLOW" title="Everything, one scroll away" sub="Write, run, learn and track — the full loop, stacked." />
-            <div className="mx-auto mt-10 max-w-4xl px-4 sm:px-6">
-              {[
-                {
-                  icon: Code2, title: "VS Code-style editor", desc: "Full IntelliSense, Vim mode, 12 languages, hidden test cases and instant verdicts — zero config.",
-                  bullets: ["IntelliSense + Emmet", "Vim keybindings", "Instant verdicts"], mock: <EditorMock />,
-                },
-                {
-                  icon: Terminal, title: "Instant online compiler", desc: "A blank editor, custom stdin and a secure cloud sandbox — plus a Web mode for HTML/CSS/JS, React and Next.js.",
-                  bullets: ["Custom stdin", "React + npm deps", "Next.js in-browser"], mock: <CompilerMock />,
-                },
-                {
-                  icon: Bot, title: "AI mentor that never spoils", desc: "Progressive hints that read your exact code and output — concept, approach, edge cases, optimization.",
-                  bullets: ["Sees your code live", "Streams in real time", "On-topic by design"], mock: <MentorChatMock />,
-                },
-                {
-                  icon: Sparkles, title: "Watch your code run", desc: "Run your solution and see it animate step by step. If it's right, watch how it works; if it's wrong, see exactly where it breaks.",
-                  bullets: ["Animated on every run", "Pinpoints the bug", "Correct-vs-wrong verdict"], mock: <VisualizerMock />,
-                },
-                {
-                  icon: BarChart3, title: "Analytics + spaced repetition", desc: "Weakness detection tells you where to focus; SM-2 resurfaces problems right before you forget.",
-                  bullets: ["Weakness detection", "SM-2 scheduling", "Streak heatmap"], mock: <AnalyticsMock />,
-                },
-              ].map((f, i) => (
-                /* CSS sticky stacking — each card pins slightly lower than the
-                   previous one, so they pile up as you scroll. No JS, no dead
-                   space, works on every device. */
-                <div key={f.title} className="sticky mb-6" style={{ top: 88 + i * 26, zIndex: i + 1 }}>
-                  <div className="rounded-3xl border border-black/[0.08] bg-white p-6 shadow-[0_24px_80px_rgba(15,23,42,0.14)] dark:border-white/10 dark:bg-[#0a0e1a] dark:shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:p-9">
-                    <div className="grid items-center gap-8 lg:grid-cols-2">
-                      <div>
-                        <span className={cn("flex size-11 items-center justify-center rounded-xl", glass)}>
-                          <f.icon className="size-5" style={{ color: ACCENT }} />
-                        </span>
-                        <h3 className={cn("mt-4 text-xl font-semibold tracking-tight sm:text-2xl", inkHead)}>{f.title}</h3>
-                        <p className={cn("mt-2 text-sm leading-relaxed sm:text-base", inkSub)}>{f.desc}</p>
-                        <div className={cn("mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm", inkSub)}>
-                          {f.bullets.map((b) => (
-                            <span key={b} className="flex items-center gap-1.5">
-                              <Check className="size-4" style={{ color: ACCENT }} /> {b}
-                            </span>
-                          ))}
-                        </div>
+        {/* ── FEATURES · product cards ───────────────────────────────── */}
+        <section id="features" className="mk-sec" style={{ borderTop: 0 }}>
+          <div className="mk-wrap">
+            <SectionHead eyebrow="Features" title="27+ features. Zero paywalls." sub="One platform for algorithms, the instant compiler, AI tools, community and analytics." />
+            <div className="mt-12 grid gap-5 text-left" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))" }}>
+              {FEATURES.map((f, i) => (
+                <Reveal key={f.tag} delay={(i % 3) * 0.06} className="h-full">
+                  <article className="mk-card flex h-full flex-col p-3.5">
+                    <div className="mk-stripe flex h-[200px] items-center justify-center rounded-md p-5" style={stripe(f.c1, f.c2)}>
+                      <div className="w-full max-w-[230px] rounded-lg bg-white p-3 text-[#0e1013]" style={{ boxShadow: "0 10px 24px -12px rgba(8,20,70,.5)" }}>
+                        <div className="text-[11px] font-bold tracking-[0.08em]" style={{ color: f.ink }}>{f.mock}</div>
+                        {f.rows.map(([a, b]) => (
+                          <div key={a} className="mt-1.5 flex justify-between border-t border-[#EEF0F3] py-[7px] text-[12px]">
+                            <span className="text-[#3a3f48]">{a}</span>
+                            <b style={{ color: f.ink }}>{b}</b>
+                          </div>
+                        ))}
                       </div>
-                      <div className="hidden lg:block">{f.mock}</div>
                     </div>
+                    <div className="px-2.5 pb-3 pt-5">
+                      <div className="mk-eb !text-[12px]" style={{ color: "var(--mk-ink-2)" }}>
+                        <span className="size-[9px] rounded-[2px]" style={{ background: f.c2 }} />{f.tag}
+                      </div>
+                      <h3 className="mk-h3 mt-2.5">{f.title}</h3>
+                      <p className="mt-2 text-[16px] leading-[1.55] text-[var(--mk-muted)]">{f.body}</p>
+                    </div>
+                  </article>
+                </Reveal>
+              ))}
+              <Reveal delay={0.06} className="h-full">
+                <div className="mk-inv flex h-full min-h-[320px] flex-col justify-between p-7">
+                  <span className="mk-eb !text-[12px]" style={{ color: "#cdd1d8" }}><span aria-hidden className="mk-eb-mark" />And more</span>
+                  <div>
+                    <h3 className="text-[30px] font-light leading-[1.15] tracking-[-0.03em]">27+ features, and still counting.</h3>
+                    <Link href="/changelog" className="mk-link mt-6 inline-block !text-white">→ See the changelog</Link>
                   </div>
                 </div>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
+        {/* ── WORKFLOW · bento ───────────────────────────────────────── */}
+        <section id="workflow" className="mk-sec mk-bg-2">
+          <div className="mk-wrap">
+            <SectionHead eyebrow="The workflow" title="Everything, one scroll away" sub="Write, run, learn and track — the full loop, in one workspace." />
+            <div className="mt-12 flex flex-wrap gap-5">
+              <Reveal className="min-w-0 flex-[1.4_1_520px]">
+                <div className="mk-card h-full p-7">
+                  <span className="mk-meta flex items-center gap-2"><Code2 className="size-4" aria-hidden /> Editor</span>
+                  <h3 className="mt-3 text-[30px] font-light leading-[1.15] tracking-[-0.03em]">VS Code-style editor</h3>
+                  <p className="mt-3 max-w-[520px] text-[16px] leading-[1.6] text-[var(--mk-muted)]">Full IntelliSense, Vim mode, 12 languages, hidden test cases and instant verdicts — zero config.</p>
+                  <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[var(--mk-ink-2)]">
+                    {["IntelliSense + Emmet", "Vim keybindings", "Instant verdicts"].map((b) => (<li key={b} className="flex items-center gap-1.5"><Check className="size-4 text-[#FFAA00]" aria-hidden />{b}</li>))}
+                  </ul>
+                  <div className="mt-6"><EditorMock /></div>
+                </div>
+              </Reveal>
+              <Reveal delay={0.06} className="min-w-0 flex-[1_1_360px]">
+                <div className="mk-card flex h-full flex-col gap-4 p-7">
+                  <span className="mk-meta flex items-center gap-2"><Bot className="size-4" aria-hidden /> AI mentor</span>
+                  <h3 className="text-[30px] font-light leading-[1.15] tracking-[-0.03em]">AI mentor that never spoils</h3>
+                  <p className="text-[16px] leading-[1.6] text-[var(--mk-muted)]">Progressive hints that read your exact code and output — concept, approach, edge cases, optimization.</p>
+                  <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[var(--mk-ink-2)]">
+                    {["Sees your code live", "Streams in real time", "On-topic by design"].map((b) => (<li key={b} className="flex items-center gap-1.5"><Check className="size-4 text-[#FFAA00]" aria-hidden />{b}</li>))}
+                  </ul>
+                  <div className="mt-auto pt-2"><MentorChatMock /></div>
+                </div>
+              </Reveal>
+            </div>
+
+            <div className="mt-5 grid gap-5" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,300px),1fr))" }}>
+              {[
+                { icon: Terminal, meta: "Compiler", title: "Instant online compiler", desc: "A blank editor, custom stdin and a secure cloud sandbox — plus a Web mode for HTML/CSS/JS, React and Next.js.", bullets: ["Custom stdin", "React + npm deps", "Next.js in-browser"], mock: <CompilerMock />, inv: false },
+                { icon: Sparkles, meta: "Visualize", title: "Watch your code run", desc: "Run your solution and see it animate step by step. If it's right, watch how it works; if it's wrong, see exactly where it breaks.", bullets: ["Animated on every run", "Pinpoints the bug", "Correct-vs-wrong verdict"], mock: <VisualizerMock />, inv: true },
+                { icon: BarChart3, meta: "Insights", title: "Analytics + spaced repetition", desc: "Weakness detection tells you where to focus; SM-2 resurfaces problems right before you forget.", bullets: ["Weakness detection", "SM-2 scheduling", "Streak heatmap"], mock: <AnalyticsMock />, inv: false },
+              ].map((f, i) => (
+                <Reveal key={f.title} delay={i * 0.06} className="h-full">
+                  <div className={cn("flex h-full flex-col p-7", f.inv ? "mk-inv" : "mk-card")}>
+                    <span className="mk-meta flex items-center gap-2"><f.icon className="size-4" aria-hidden /> {f.meta}</span>
+                    <h3 className="mt-3 text-[22px] font-light tracking-[-0.02em]">{f.title}</h3>
+                    <p className="mt-1.5 text-[15px] leading-[1.55] text-[var(--mk-muted)]">{f.desc}</p>
+                    <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-[var(--mk-ink-2)]">
+                      {f.bullets.map((b) => (<li key={b} className="flex items-center gap-1.5"><Check className="size-3.5 text-[#FFAA00]" aria-hidden />{b}</li>))}
+                    </ul>
+                    <div className="mt-auto pt-6">{f.mock}</div>
+                  </div>
+                </Reveal>
               ))}
+            </div>
+            <div className="mt-10 text-center">
+              <Link href={ctaHref} className="mk-btn mk-btn-dark mk-btn-lg"><ArrowIcon className="size-3.5" />Start for Free</Link>
             </div>
           </div>
         </section>
 
         {/* ── COURSES ───────────────────────────────────────────────── */}
         {learn && (
-          <section id="learn" className={cn("border-t py-16 sm:py-24", lineCls)}>
-            <SectionHead
-              eyebrow="COURSES"
-              title="Learn with real courses, then practise on real problems"
-              sub="Video lessons, coding exercises, quizzes and certificates — in the same workspace you already practise in."
-            />
-            <div className="mx-auto mt-12 max-w-6xl px-4 sm:px-6">
-              <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section id="learn" className="mk-sec">
+            <div className="mk-wrap">
+              <SectionHead
+                eyebrow="Courses"
+                title="Learn with real courses, then practise on real problems"
+                sub="Video lessons, coding exercises, quizzes and certificates — in the same workspace you already practise in."
+              />
+              <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {LEARN_STEPS.map((step, i) => (
-                  <Reveal key={step.title} delay={i * 0.05}>
-                    <li className={cn(glassCard, "h-full list-none p-5")}>
-                      <span className="flex size-8 items-center justify-center rounded-full text-sm font-semibold text-white" style={{ background: ACCENT }}>{i + 1}</span>
-                      <h3 className={cn("mt-3 font-semibold", inkHead)}>{step.title}</h3>
-                      <p className={cn("mt-1 text-sm", inkSub)}>{step.desc}</p>
+                  <Reveal key={step.title} delay={i * 0.06} className="h-full">
+                    <li className="mk-card h-full list-none p-6">
+                      <span className="flex size-8 items-center justify-center rounded-full text-sm font-bold text-[#0e1013]" style={{ background: "linear-gradient(135deg,#FFD400,#FFAA00)" }}>{i + 1}</span>
+                      <h3 className="mt-4 text-[18px] font-semibold tracking-[-0.01em]">{step.title}</h3>
+                      <p className="mt-1.5 text-[15px] leading-[1.55] text-[var(--mk-muted)]">{step.desc}</p>
                     </li>
                   </Reveal>
                 ))}
               </ol>
 
               {learn.courses.length > 0 && (
-                <div className="mt-12">
+                <div className="mt-14">
                   <div className="flex flex-wrap items-end justify-between gap-3">
-                    <h3 className={cn("text-xl font-semibold tracking-tight", inkHead)}>Start with a course</h3>
-                    <Link href="/courses" className="text-sm font-medium" style={{ color: ACCENT }}>
-                      Browse all {learn.total} {learn.total === 1 ? "course" : "courses"} <ArrowRight className="ml-0.5 inline size-3.5" />
-                    </Link>
+                    <h3 className="mk-h3 !text-[30px]">Start with a course</h3>
+                    <Link href="/courses" className="mk-link">→ Browse all {learn.total} {learn.total === 1 ? "course" : "courses"}</Link>
                   </div>
-                  <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {learn.courses.map((c, i) => (
-                      <Reveal key={c.slug} delay={(i % 3) * 0.05}>
-                        <Link href={`/courses/${c.slug}`} className={cn(glassCard, "group flex h-full flex-col overflow-hidden transition-colors hover:border-[#006bff]/40")}>
-                          <div className="aspect-video w-full bg-black/[0.04] dark:bg-white/[0.04]">
+                      <Reveal key={c.slug} delay={(i % 3) * 0.06} className="h-full">
+                        <Link href={`/courses/${c.slug}`} className="mk-card group flex h-full flex-col overflow-hidden no-underline transition-transform hover:-translate-y-0.5">
+                          <div className="aspect-video w-full bg-[var(--mk-surface-3)]">
                             {c.thumbnailUrl ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img src={c.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover" />
                             ) : (
-                              <div className={cn("flex size-full items-center justify-center", inkFaint)}><GraduationCap className="size-10" /></div>
+                              <div className="flex size-full items-center justify-center text-[var(--mk-subtle)]"><GraduationCap className="size-10" /></div>
                             )}
                           </div>
-                          <div className="flex flex-1 flex-col gap-1.5 p-4">
-                            {c.level && <span className={cn("text-xs", inkFaint)}>{c.level}</span>}
-                            <h4 className={cn("line-clamp-2 font-semibold leading-snug", inkHead)}>{c.title}</h4>
-                            {c.subtitle && <p className={cn("line-clamp-2 text-sm", inkSub)}>{c.subtitle}</p>}
-                            <div className={cn("mt-auto flex flex-wrap items-center gap-x-3 pt-2 text-xs", inkFaint)}>
-                              {c.ratingCount > 0 && c.ratingAvg != null && <span className="flex items-center gap-1"><Star className="size-3 text-amber-500" /> {c.ratingAvg.toFixed(1)} ({c.ratingCount})</span>}
+                          <div className="flex flex-1 flex-col gap-1.5 p-5">
+                            {c.level && <span className="mk-meta">{c.level}</span>}
+                            <h4 className="line-clamp-2 text-[18px] font-medium leading-snug tracking-[-0.01em]">{c.title}</h4>
+                            {c.subtitle && <p className="line-clamp-2 text-[15px] text-[var(--mk-muted)]">{c.subtitle}</p>}
+                            <div className="mt-auto flex flex-wrap items-center gap-x-3 pt-3 text-[12px] text-[var(--mk-muted)]">
+                              {c.ratingCount > 0 && c.ratingAvg != null && <span className="flex items-center gap-1"><Star className="size-3 text-[#FFAA00]" /> {c.ratingAvg.toFixed(1)} ({c.ratingCount})</span>}
                               {c.lessonCount > 0 && <span>{pluralize(c.lessonCount, "lesson")}</span>}
                               {c.durationS > 0 && <span>{formatDuration(c.durationS)}</span>}
                             </div>
-                            <p className={cn("text-base font-bold", inkHead)}>{formatPrice(c.priceInr)}</p>
+                            <p className="text-[20px] font-light tracking-[-0.02em]">{formatPrice(c.priceInr)}</p>
                           </div>
                         </Link>
                       </Reveal>
@@ -883,78 +645,101 @@ export function Landing({ problems, totalProblems, featuresByPlan, paymentsEnabl
                 </div>
               )}
 
-              <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {LEARN_FEATURES.map((f, i) => (
-                  <Reveal key={f.title} delay={(i % 4) * 0.04}>
-                    <div className={cn(glassCard, "h-full p-5")}>
-                      <span className={cn("flex size-10 items-center justify-center rounded-xl", glass)}><f.icon className="size-5" style={{ color: ACCENT }} /></span>
-                      <h3 className={cn("mt-3 font-semibold", inkHead)}>{f.title}</h3>
-                      <p className={cn("mt-1 text-sm", inkSub)}>{f.desc}</p>
+                  <Reveal key={f.title} delay={(i % 4) * 0.06} className="h-full">
+                    <div className="mk-card h-full p-6">
+                      <span className="flex size-10 items-center justify-center rounded-md" style={{ background: "var(--mk-surface-3)" }}><f.icon className="size-5 text-[#FFAA00]" /></span>
+                      <h3 className="mt-4 text-[18px] font-semibold tracking-[-0.01em]">{f.title}</h3>
+                      <p className="mt-1.5 text-[15px] leading-[1.55] text-[var(--mk-muted)]">{f.desc}</p>
                     </div>
                   </Reveal>
                 ))}
               </div>
 
               {(learn.hasPlanIncluded || learn.hasBundles) && (
-                <p className={cn("mt-8 text-center text-sm", inkSub)}>
+                <p className="mt-8 text-center text-[15px] text-[var(--mk-muted)]">
                   {learn.hasPlanIncluded && "Some courses are included with the Go and Plus plans. "}
                   {learn.hasBundles && "Save more with course bundles."}
                 </p>
               )}
               <div className="mt-8 flex justify-center">
-                <Button asChild size="lg"><Link href="/courses">Explore courses <ArrowRight className="size-4" /></Link></Button>
+                <Link href="/courses" className="mk-btn mk-btn-dark mk-btn-lg"><ArrowIcon className="size-3.5" />Explore courses</Link>
               </div>
             </div>
           </section>
         )}
 
-        {/* ── AI SUITE ──────────────────────────────────────────────── */}
-        <section id="ai" className={cn("border-t py-16 sm:py-24", lineCls)}>
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHead eyebrow="AI SUITE" title="9 AI tools. One platform." sub="From personalized coaching to pair programming — AI is woven into every part of your practice." />
-            <AnimatedContent distance={60} duration={0.7} className="mt-14 hidden justify-center sm:flex">
-              <GlassIcons
-                className="!grid-cols-6 !gap-5 !p-0 !w-fit !mx-auto"
-                items={AI_TOOLS.map((tool) => ({
-                  icon: <tool.icon className="size-5 text-white" />,
-                  color: tool.color,
-                  label: tool.label,
-                }))}
-              />
-            </AnimatedContent>
-            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* ── AI SUITE · constellation ──────────────────────────────── */}
+        <section id="ai" className="mk-sec text-center">
+          <div className="mk-wrap">
+            <SectionHead eyebrow="AI Suite" title="9 AI tools. One platform." sub="From personalized coaching to pair programming — AI is woven into every part of your practice." />
+            <Reveal>
+              <div className="relative mx-auto mt-14 h-[300px] w-full max-w-[760px]" role="img" aria-label="Six AI tools connected to the Setups Works Lab hub">
+                <svg aria-hidden className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  {[16, 50, 84].map((y) => (
+                    <g key={y}>
+                      <line x1="12" y1={y} x2="50" y2="50" stroke="#E5CC80" strokeWidth="1" vectorEffect="non-scaling-stroke" className="mk-anim" style={{ animation: "mk-pulse 3.6s ease-in-out infinite" }} />
+                      <line x1="88" y1={y} x2="50" y2="50" stroke="#E5CC80" strokeWidth="1" vectorEffect="non-scaling-stroke" className="mk-anim" style={{ animation: "mk-pulse 3.6s ease-in-out infinite 1.2s" }} />
+                    </g>
+                  ))}
+                </svg>
+                {/* hub: brand mark in concentric gold rings */}
+                <div className="absolute left-1/2 top-1/2 flex size-[150px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border sm:size-[220px]" style={{ borderColor: "#EAD9A5" }}>
+                  <div className="flex size-[108px] items-center justify-center rounded-full border sm:size-[160px]" style={{ borderColor: "#E5CC80" }}>
+                    <div className="flex size-[68px] items-center justify-center rounded-full bg-[var(--mk-card)] sm:size-[96px]" style={{ boxShadow: "0 0 0 2px #D4A82A,0 10px 30px -10px rgba(212,168,42,.8)" }}>
+                      <svg width="36" height="36" viewBox="0 0 26 26" role="img" aria-label={APP_NAME}>
+                        <circle cx="9.5" cy="13" r="6.5" fill="none" stroke="#FFB800" strokeWidth="3" />
+                        <circle cx="16.5" cy="13" r="6.5" fill="none" stroke="var(--mk-ink)" strokeWidth="3" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                {AI_TOOLS.map((t, i) => {
+                  const left = i < 3;
+                  const y = [16, 50, 84][i % 3];
+                  return (
+                    <div key={t.label} className="mk-card absolute flex size-16 -translate-y-1/2 flex-col items-center justify-center gap-1 sm:size-[72px]" style={{ top: `${y}%`, [left ? "left" : "right"]: 0 }}>
+                      <span className="flex size-7 items-center justify-center rounded-md text-white" style={{ background: t.c }}><t.icon className="size-4" aria-hidden /></span>
+                      <span className="text-[9px] text-[var(--mk-muted)]">{t.short}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </Reveal>
+            <div className="mt-14 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
               {AI_TOOLS.map((tool, i) => (
-                <Reveal key={tool.label} delay={(i % 3) * 0.05}>
-                  <SpotlightCard
-                    className="!rounded-2xl !border-black/[0.08] !bg-white h-full p-6 dark:!border-white/10 dark:!bg-white/[0.04]"
-                    spotlightColor="rgba(0, 107, 255, 0.16)"
-                  >
-                    <span className={cn("flex size-10 items-center justify-center rounded-xl", glass)}>
-                      <tool.icon className="size-4.5" style={{ color: ACCENT }} />
+                <Reveal key={tool.label} delay={(i % 3) * 0.06} className="h-full">
+                  <div className="mk-card h-full p-6">
+                    <span className="flex size-10 items-center justify-center rounded-md text-white" style={{ background: tool.c }}>
+                      <tool.icon className="size-5" aria-hidden />
                     </span>
-                    <h3 className={cn("mt-4 text-sm font-semibold", inkHead)}>{tool.label}</h3>
-                    <p className={cn("mt-1.5 text-sm leading-relaxed", inkSub)}>{tool.desc}</p>
-                  </SpotlightCard>
+                    <h3 className="mt-4 text-[20px] font-light tracking-[-0.02em]">{tool.label}</h3>
+                    <p className="mt-1.5 text-[15px] leading-[1.55] text-[var(--mk-muted)]">{tool.desc}</p>
+                  </div>
                 </Reveal>
               ))}
             </div>
+            <div className="mt-10"><Link href="/ai-tools" className="mk-link">→ Explore all AI tools</Link></div>
           </div>
         </section>
 
-        {/* ── HOW IT WORKS ──────────────────────────────────────────── */}
-        <section className={cn("border-t py-16 sm:py-24", lineCls)}>
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHead eyebrow="HOW IT WORKS" title="From zero to offer in three steps" />
-            <div className="mt-14 grid gap-4 md:grid-cols-3">
+        {/* ── HOW IT WORKS · tall dark cards ────────────────────────── */}
+        <section className="mk-sec">
+          <div className="mk-wrap">
+            <SectionHead eyebrow="How it works" title="From zero to offer in three steps" align="left" />
+            <div className="mt-10 grid gap-4" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))" }}>
               {STEPS.map((step, i) => (
-                <AnimatedContent key={step.n} distance={70} duration={0.7} delay={i * 0.12}>
-                  <div className={cn(glassCard, "relative h-full overflow-hidden p-7")}>
-                    <span aria-hidden className="pointer-events-none absolute -right-3 -top-6 select-none font-mono text-[92px] font-bold leading-none text-black/[0.04] dark:text-white/[0.04]">{step.n}</span>
-                    <span className="inline-flex size-10 items-center justify-center rounded-xl font-mono text-sm font-semibold" style={{ background: `${ACCENT}1f`, color: ACCENT }}>{step.n}</span>
-                    <h3 className={cn("mt-4 text-lg font-semibold tracking-tight", inkHead)}>{step.title}</h3>
-                    <p className={cn("mt-2 text-sm leading-relaxed", inkSub)}>{step.body}</p>
+                <Reveal key={step.n} delay={i * 0.06} className="h-full">
+                  <div className="flex h-full min-h-[340px] flex-col justify-between rounded-lg p-[22px] text-white" style={{ background: `linear-gradient(180deg,rgba(14,16,19,.1),rgba(14,16,19,.85)),${step.bg}` }}>
+                    <span className="text-[12px] font-semibold uppercase tracking-[0.12em]">Step {step.n}</span>
+                    <div>
+                      <span className="block text-[48px] font-light leading-none tracking-[-0.04em]">{step.n}</span>
+                      <h3 className="mt-4 text-[22px] font-light tracking-[-0.02em]">{step.title}</h3>
+                      <p className="mt-2 text-[15px] leading-[1.55] text-[#e4e7ec]">{step.body}</p>
+                    </div>
                   </div>
-                </AnimatedContent>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -962,35 +747,31 @@ export function Landing({ problems, totalProblems, featuresByPlan, paymentsEnabl
 
         {/* ── PROBLEMS PREVIEW ──────────────────────────────────────── */}
         {problems.length > 0 && (
-          <section className={cn("border-t py-16 sm:py-24", lineCls)}>
-            <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.3fr]">
+          <section className="mk-sec mk-bg-2">
+            <div className="mk-wrap grid items-center gap-12 lg:grid-cols-[1fr_1.3fr]">
               <Reveal>
-                <span className={cn("inline-flex items-center gap-2 rounded-full px-3.5 py-1", glass)}>
-                  <span className="size-1.5 rounded-full" style={{ background: ACCENT }} />
-                  <ShinyText text="PROBLEM BANK" speed={3.5} className="text-[12px] font-medium tracking-wide" />
-                </span>
-                <h2 className={cn("mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl", inkHead)}>
-                  <span style={{ color: ACCENT }}><RBCountUp to={totalProblems} duration={1.2} />+</span> real interview questions, ready to run.
+                <Eyebrow>Problem bank</Eyebrow>
+                <h2 className="mk-h2 mk-h2-left">
+                  <span className="mk-grad-text tabular-nums"><CountUp to={totalProblems} duration={1.2} />+</span> real interview questions, ready to run.
                 </h2>
-                <p className={cn("mt-4", inkSub)}>DSA classics, JavaScript deep-dives and React pattern exercises — every problem executes against hidden test cases in the cloud.</p>
-                <Button asChild size="lg" className={cn(primaryBtn, "mt-7 h-11 px-5")}>
-                  <Link href="/problems">Browse All Problems <ArrowRight className="size-4" /></Link>
-                </Button>
+                <p className="mk-lead mt-5 max-w-[520px]">DSA classics, JavaScript deep-dives and React pattern exercises — every problem executes against hidden test cases in the cloud.</p>
+                <Link href="/problems" className="mk-btn mk-btn-dark mk-btn-lg mt-8"><ArrowIcon className="size-3.5" />Browse All Problems</Link>
               </Reveal>
-              <Reveal delay={0.05} className={cn(glassCard, "overflow-hidden")}>
+              <Reveal delay={0.06} className="mk-card overflow-hidden">
                 {problems.map((problem, index) => (
                   <Link
                     key={problem.slug}
                     href={`/problems/${problem.slug}`}
-                    className={cn("group flex items-center gap-3 px-5 py-4 transition-colors", hoverRow, index !== 0 && cn("border-t", lineCls))}
+                    className="group flex items-center gap-3 px-5 py-4 no-underline transition-colors hover:bg-[var(--mk-surface-2)]"
+                    style={index !== 0 ? { borderTop: "1px solid var(--mk-line)" } : undefined}
                   >
-                    <span className={cn("font-mono text-xs tabular-nums", inkFaint)}>{String(index + 1).padStart(2, "0")}</span>
+                    <span className="font-mono text-xs tabular-nums text-[var(--mk-subtle)]">{String(index + 1).padStart(2, "0")}</span>
                     <div className="min-w-0 flex-1">
-                      <p className={cn("truncate text-sm font-medium", inkHead)}>{problem.title}</p>
-                      <p className={cn("text-xs", inkFaint)}>{problem.category}</p>
+                      <p className="truncate text-[15px] font-medium text-[var(--mk-ink)]">{problem.title}</p>
+                      <p className="text-xs text-[var(--mk-muted)]">{problem.category}</p>
                     </div>
                     <DifficultyBadge difficulty={problem.difficulty} />
-                    <ArrowUpRight className={cn("size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5", inkFaint)} />
+                    <ArrowUpRight className="size-4 text-[var(--mk-subtle)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </Link>
                 ))}
               </Reveal>
@@ -998,198 +779,104 @@ export function Landing({ problems, totalProblems, featuresByPlan, paymentsEnabl
           </section>
         )}
 
-        {/* ── TESTIMONIALS ──────────────────────────────────────────── */}
-        <section className={cn("border-t py-16 sm:py-24", lineCls)}>
-          <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHead eyebrow="TESTIMONIALS" title="Loved by thousands of coders" />
-            <div className="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {TESTIMONIALS.map((t, i) => (
-                <Reveal key={t.name} delay={(i % 3) * 0.05}>
-                  <SpotlightCard
-                    className="!rounded-2xl !border-black/[0.08] !bg-white flex h-full flex-col p-6 dark:!border-white/10 dark:!bg-white/[0.04]"
-                    spotlightColor="rgba(0, 107, 255, 0.13)"
-                  >
-                    <div className="mb-3 flex gap-0.5">
-                      {Array.from({ length: 5 }).map((_, s) => <Star key={s} className="size-3.5" style={{ fill: ACCENT, color: ACCENT }} />)}
-                    </div>
-                    <blockquote className={cn("flex-1 text-sm leading-relaxed", inkSub)}>“{t.quote}”</blockquote>
-                    <figcaption className={cn("mt-5 flex items-center gap-3 border-t pt-4", lineCls)}>
-                      <span className="flex size-9 items-center justify-center rounded-full text-sm font-medium text-white" style={{ background: `linear-gradient(135deg, ${ACCENT}, #7c3aed)` }}>{t.avatar}</span>
-                      <span>
-                        <span className={cn("block text-sm font-medium", inkHead)}>{t.name}</span>
-                        <span className={cn("block text-xs", inkFaint)}>{t.role}</span>
-                      </span>
-                    </figcaption>
-                  </SpotlightCard>
-                </Reveal>
-              ))}
-            </div>
+        {/* ── TESTIMONIALS · accordion gallery ──────────────────────── */}
+        <section className="mk-sec text-center">
+          <div className="mk-wrap">
+            <SectionHead eyebrow="In their words" title="Loved by thousands of coders" />
+            <Reveal>
+              <div className="mx-auto mt-12 flex max-w-[1100px] gap-3 text-left">
+                {TESTIMONIALS.map((t, i) =>
+                  i === active ? (
+                    <figure
+                      key={t.name}
+                      className="mk-inv flex min-h-[400px] min-w-0 flex-1 flex-col justify-end gap-6 !rounded-[10px] p-[clamp(24px,4vw,44px)] transition-[flex-grow] duration-300"
+                      style={{ background: t.bg }}
+                      aria-live="polite"
+                    >
+                      <span className="self-start rounded-[3px] border border-white/45 px-2.5 py-[5px] text-[12px] font-bold tracking-[0.08em]">{t.tag}</span>
+                      <blockquote className="m-0 max-w-[560px] text-[clamp(17px,1.6vw,20px)] leading-[1.6]">“{t.quote}”</blockquote>
+                      <figcaption className="flex items-center gap-3.5">
+                        <span className="flex size-12 items-center justify-center rounded-full bg-[#3a3f48] text-[16px] font-semibold">{t.avatar}</span>
+                        <span>
+                          <span className="block font-semibold">{t.name}</span>
+                          <span className="block text-[14px] text-[#c9cdd4]">{t.role}</span>
+                        </span>
+                      </figcaption>
+                    </figure>
+                  ) : (
+                    <button
+                      key={t.name}
+                      type="button"
+                      onClick={() => setActive(i)}
+                      aria-label={`Show testimonial from ${t.name}`}
+                      className="mk-hide-sm flex w-14 flex-none cursor-pointer items-center justify-center rounded-lg border-0 transition-colors hover:brightness-95"
+                      style={{ background: "var(--mk-surface-3)" }}
+                    >
+                      <span className="whitespace-nowrap text-[16px] text-[var(--mk-ink-2)]" style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}>{t.name}</span>
+                    </button>
+                  ),
+                )}
+              </div>
+              <div className="mk-show-sm mt-4 flex justify-center gap-2" role="tablist" aria-label="Testimonials">
+                {TESTIMONIALS.map((t, i) => (
+                  <button key={t.name} type="button" role="tab" aria-selected={i === active} aria-label={t.name} onClick={() => setActive(i)} className="size-2.5 rounded-full border-0 p-0" style={{ background: i === active ? "var(--mk-ink)" : "var(--mk-line)" }} />
+                ))}
+              </div>
+            </Reveal>
           </div>
         </section>
 
         {/* ── PRICING ───────────────────────────────────────────────── */}
-        <section id="pricing" className={cn("border-t py-16 sm:py-24", lineCls)}>
-          <div className="mx-auto max-w-5xl px-4 sm:px-6">
-            <SectionHead eyebrow="PRICING" title="Start free, level up fast." sub="7-day free trial on all paid plans — you're not charged until it ends, and you can cancel anytime." />
-            <Reveal delay={0.1} className="mt-12">
+        <section id="pricing" className="mk-sec mk-bg-2">
+          <div className="mk-wrap mk-wrap-md">
+            <SectionHead eyebrow="Pricing" title="Start free, level up fast." sub="7-day free trial on all paid plans — you're not charged until it ends, and you can cancel anytime." />
+            <Reveal delay={0.06} className="mt-12">
               <PricingCards featuresByPlan={featuresByPlan} paymentsEnabled={paymentsEnabled} />
             </Reveal>
           </div>
         </section>
 
         {/* ── FAQ ───────────────────────────────────────────────────── */}
-        <section id="faq" className={cn("border-t py-16 sm:py-24", lineCls)}>
-          <div className="mx-auto max-w-3xl px-4 sm:px-6">
-            <SectionHead eyebrow="FAQ" title="Frequently asked" />
-            <div className="mt-12 space-y-2.5">
+        <section id="faq" className="mk-sec">
+          <div className="mk-wrap flex flex-wrap gap-12">
+            <div className="min-w-0 flex-[1_1_360px]">
+              <div className="lg:sticky lg:top-24">
+                <Eyebrow>FAQ</Eyebrow>
+                <h2 className="mt-4 text-[clamp(36px,4.6vw,56px)] font-light leading-[1.05] tracking-[-0.035em]">Frequently asked questions</h2>
+                <p className="mk-lead mt-4 max-w-[360px] !text-[17px]">Have a question that needs a human to answer? No problem.</p>
+                <Link href="/contact" className="mt-5 inline-block text-[13px] font-semibold uppercase tracking-[0.1em] text-[var(--mk-ink)] no-underline hover:text-[var(--mk-muted)]">→ Talk to an expert</Link>
+              </div>
+            </div>
+            <div className="flex min-w-0 flex-[1.3_1_460px] flex-col gap-3">
               {faqs.map((faq, i) => (
-                <div key={faq.q} className={cn(glassCard, "overflow-hidden")}>
-                  <button
-                    onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className={cn("flex w-full items-center justify-between gap-3 px-5 py-4 text-left text-sm font-medium", inkHead)}
-                  >
+                <details key={faq.q} className="mk-faq rounded-lg border px-6" style={{ borderColor: "var(--mk-line)" }} open={i === 0}>
+                  <summary className="flex min-h-16 items-center justify-between gap-4 py-3 text-[18px]">
                     {faq.q}
-                    <ChevronDown className={cn("size-4 shrink-0 transition-transform", inkFaint, openFaq === i && "rotate-180")} />
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {openFaq === i && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        <p className={cn("border-t px-5 py-4 text-sm leading-relaxed", lineCls, inkSub)}>{faq.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                    <ChevronDown className="mk-chev size-4 shrink-0 text-[var(--mk-muted)] transition-transform duration-200" aria-hidden />
+                  </summary>
+                  <p className="mb-5 text-[16px] leading-[1.6] text-[var(--mk-muted)]">{faq.a}</p>
+                </details>
               ))}
             </div>
           </div>
         </section>
 
         {/* ── FINAL CTA ─────────────────────────────────────────────── */}
-        <section className={cn("relative overflow-hidden border-t py-20 sm:py-28", lineCls)}>
-          {webgl && (
-            <div aria-hidden className="pointer-events-none absolute inset-0">
-              <Particles
-                key={isLight ? "l" : "d"}
-                particleColors={particleColors}
-                particleCount={110}
-                particleSpread={12}
-                speed={0.05}
-                particleBaseSize={60}
-                moveParticlesOnHover={false}
-                alphaParticles
-                disableRotation
-              />
-            </div>
-          )}
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_60%_at_50%_100%,rgba(0,107,255,0.12),transparent)] dark:bg-[radial-gradient(55%_60%_at_50%_100%,rgba(0,107,255,0.18),transparent)]" />
-          <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
+        <section className="text-center" style={{ padding: "clamp(64px,8vw,112px) 0", borderTop: "1px solid var(--mk-line)", background: "radial-gradient(60% 80% at 50% 100%,var(--mk-glow),var(--mk-surface) 70%)" }}>
+          <div className="mk-wrap">
             <Reveal>
-              <span className={cn("inline-flex size-12 items-center justify-center rounded-2xl", glass)}>
-                <Zap className="size-6" style={{ color: ACCENT }} />
-              </span>
-              <h2 className={cn("mt-6 text-4xl font-semibold tracking-[-0.04em] sm:text-5xl", inkHead)}>
-                {isLight ? (
-                  <GradientText colors={["#0f172a", ACCENT, "#0050c0", "#0f172a"]} animationSpeed={7}>
-                    Your next offer starts now.
-                  </GradientText>
-                ) : (
-                  <GradientText colors={["#ffffff", "#7cc4ff", ACCENT_L, "#ffffff"]} animationSpeed={7}>
-                    Your next offer starts now.
-                  </GradientText>
-                )}
-              </h2>
-              <p className={cn("mx-auto mt-4 max-w-lg text-lg", inkSub)}>
-                Free forever. 27+ features. 9 AI tools. No credit card — just you, the editor, and an AI mentor that never sleeps.
-              </p>
-              <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-                <Magnet padding={70} magnetStrength={6}>
-                  <StarBorder as={Link} href={ctaHref} color={ACCENT_L} speed="5s">
-                    <span className="inline-flex items-center gap-2 text-base font-medium">
-                      Create Free Account <ArrowRight className="size-4" />
-                    </span>
-                  </StarBorder>
-                </Magnet>
-                <Button asChild variant="outline" size="lg" className={cn("h-12 px-7 text-base", outlineBtn)}>
-                  <Link href="/pricing">Start 7-day free trial</Link>
-                </Button>
+              <h2 className="mk-h2">Your next offer <span className="mk-grad-text">starts now.</span></h2>
+              <p className="mk-lead mx-auto mt-5 max-w-[560px]">Free forever. 27+ features. 9 AI tools. No credit card — just you, the editor, and an AI mentor that never sleeps.</p>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <Link href={ctaHref} className="mk-btn mk-btn-sun"><ArrowIcon />Create Free Account</Link>
+                <Link href="/pricing" className="mk-btn mk-btn-ghost" style={{ padding: "16px 24px", height: "auto", fontSize: 16 }}>Start 7-day free trial</Link>
               </div>
             </Reveal>
           </div>
         </section>
       </main>
 
-      {/* ── FOOTER ───────────────────────────────────────────────────── */}
-      <footer className={cn("border-t", lineCls)}>
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
-            <div>
-              <Logo />
-              <p className={cn("mt-4 max-w-xs text-sm leading-relaxed", inkSub)}>
-                Setups Works Lab is the AI-powered coding-interview platform for mastering data structures, algorithms and frontend engineering — built by Setups Works for your next interview.
-              </p>
-              <div className="mt-6 flex items-center gap-2">
-                {SOCIALS.map(({ label, href, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className={cn("inline-flex size-9 items-center justify-center rounded-xl transition-colors", glass, inkSub, "hover:text-neutral-900 dark:hover:text-white")}
-                  >
-                    {Icon ? <Icon className="size-4" /> : <GithubIcon className="size-4" />}
-                  </a>
-                ))}
-              </div>
-            </div>
-            {FOOTER_COLS.map((col) => (
-              <nav key={col.heading}>
-                <h3 className={cn("mb-4 text-[13px] font-medium", inkFaint)}>{col.heading}</h3>
-                <ul className="space-y-3">
-                  {col.links.map((link) => (
-                    <li key={link.label}>
-                      <Link href={link.href} className={cn("text-sm transition-colors hover:text-neutral-900 dark:hover:text-white", inkSub)}>{link.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
-          </div>
-        </div>
-        <div className={cn("border-t", lineCls)}>
-          <div className={cn("mx-auto grid max-w-6xl grid-cols-1 gap-y-3 px-4 py-5 text-xs sm:grid-cols-3 sm:items-center sm:px-6", inkFaint)}>
-            <p>© {new Date().getFullYear()} {APP_NAME}</p>
-            <div className="flex items-center justify-center gap-2">
-              <span>from</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/white.png" alt="Setups Works" className="hidden h-5 w-auto dark:inline-block" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/black.png" alt="Setups Works" className="inline-block h-5 w-auto dark:hidden" />
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 sm:flex-nowrap sm:justify-end">
-              <Link href="/help" className="hover:text-neutral-900 dark:hover:text-white">Docs</Link>
-              <Link href="/blog" className="hover:text-neutral-900 dark:hover:text-white">Blog</Link>
-              <Link href="/careers" className="hover:text-neutral-900 dark:hover:text-white">Careers</Link>
-              <Link href="/about" className="hover:text-neutral-900 dark:hover:text-white">About</Link>
-              <Link href="/contact" className="hover:text-neutral-900 dark:hover:text-white">Contact</Link>
-              <Link href="/terms" className="hover:text-neutral-900 dark:hover:text-white">Terms</Link>
-              <Link href="/privacy" className="hover:text-neutral-900 dark:hover:text-white">Privacy</Link>
-              <span className={cn("rounded-full border px-2 py-0.5 font-mono", lineCls)}>v{APP_VERSION}</span>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <MarketingFooter />
     </div>
-    </ClickSpark>
   );
-}
-
-/* ── icons ────────────────────────────────────────────────────────── */
-function GithubIcon({ className }: { className?: string }) {
-  return <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.34 1.12 2.91.86.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.6.69.49A10.04 10.04 0 0 0 22 12.25C22 6.58 17.52 2 12 2" /></svg>;
 }

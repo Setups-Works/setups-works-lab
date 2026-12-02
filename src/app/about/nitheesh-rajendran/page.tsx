@@ -124,7 +124,7 @@ const graph = {
   ],
 };
 
-const card = "rounded-2xl border bg-card p-6 sm:p-8";
+const card = "mk-card p-6 sm:p-8";
 
 export default function FounderPage() {
   return (
@@ -141,8 +141,7 @@ export default function FounderPage() {
 
       <div className="mt-6 grid gap-8 sm:grid-cols-[1fr_240px] sm:items-center">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight text-[#006bff]">
-            <span className="size-1.5 rounded-full bg-[#006bff]" /> {FOUNDER.role} · {APP_NAME}
+          <span className="mk-eb"><span aria-hidden className="mk-eb-mark" /> {FOUNDER.role} · {APP_NAME}
           </span>
           {/* The name is the H1 — this page exists to answer a name query. */}
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
@@ -155,7 +154,7 @@ export default function FounderPage() {
 
         <div className="order-first sm:order-none">
           {/* Same portrait as setups.works — one face for one entity. */}
-          <div className="relative aspect-square w-full max-w-60 overflow-hidden rounded-2xl border">
+          <div className="relative aspect-square w-full max-w-60 overflow-hidden rounded-lg border">
             <Image
               src={P.photo}
               alt={`${FOUNDER.name}, ${FOUNDER.role} of ${APP_NAME}`}
@@ -232,12 +231,12 @@ export default function FounderPage() {
                   href={f.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium hover:text-[#006bff] transition-colors"
+                  className="font-medium hover:text-[var(--mk-muted)] transition-colors"
                 >
                   {f.title}
                 </a>
                 {f.year && <span className="text-xs text-muted-foreground">{f.year}</span>}
-                <span className="rounded-md bg-[#006bff]/10 px-2 py-0.5 text-xs font-medium text-[#006bff]">
+                <span className="rounded-md bg-[var(--mk-surface-3)] px-2 py-0.5 text-xs font-medium text-[var(--mk-ink)]">
                   {f.role}
                 </span>
                 <span className="text-xs text-muted-foreground">{f.format}</span>
@@ -259,7 +258,7 @@ export default function FounderPage() {
               href={p.href}
               target="_blank"
               rel="me noopener noreferrer"
-              className="rounded-lg border bg-background px-3 py-2 text-sm transition-colors hover:border-[#006bff]/40 hover:text-[#006bff]"
+              className="rounded-lg border bg-background px-3 py-2 text-sm transition-colors hover:border-[var(--mk-ink)] hover:text-[var(--mk-muted)]"
             >
               {p.label}
             </a>
@@ -268,7 +267,7 @@ export default function FounderPage() {
             href="https://setups.works/about/nitheesh-rajendran"
             target="_blank"
             rel="me noopener noreferrer"
-            className="rounded-lg border bg-background px-3 py-2 text-sm transition-colors hover:border-[#006bff]/40 hover:text-[#006bff]"
+            className="rounded-lg border bg-background px-3 py-2 text-sm transition-colors hover:border-[var(--mk-ink)] hover:text-[var(--mk-muted)]"
           >
             Setups Works
           </a>

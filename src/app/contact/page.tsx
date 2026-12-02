@@ -18,8 +18,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <InfoLayout>
-      <span className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight text-[#006bff]">
-        <span className="size-1.5 rounded-full bg-[#006bff]" /> Contact us
+      <span className="mk-eb"><span aria-hidden className="mk-eb-mark" /> Contact us
       </span>
       <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
         Get in touch
@@ -33,9 +32,9 @@ export default function ContactPage() {
       <section className="mt-10 grid gap-4 sm:grid-cols-2">
         <a
           href="mailto:info@setups.works"
-          className="group flex items-start gap-4 rounded-2xl border bg-card p-6 transition-colors hover:border-primary/40"
+          className="group flex items-start gap-4 mk-card p-6 transition-colors hover:border-primary/40"
         >
-          <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10">
+          <span className="flex size-11 items-center justify-center rounded-lg bg-primary/10">
             <Mail className="size-5 text-primary" />
           </span>
           <div>
@@ -49,9 +48,9 @@ export default function ContactPage() {
 
         <a
           href="tel:+916383984698"
-          className="group flex items-start gap-4 rounded-2xl border bg-card p-6 transition-colors hover:border-primary/40"
+          className="group flex items-start gap-4 mk-card p-6 transition-colors hover:border-primary/40"
         >
-          <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10">
+          <span className="flex size-11 items-center justify-center rounded-lg bg-primary/10">
             <Phone className="size-5 text-primary" />
           </span>
           <div>
@@ -65,8 +64,8 @@ export default function ContactPage() {
       </section>
 
       {/* feedback CTA */}
-      <section className="mt-4 flex items-start gap-4 rounded-2xl border bg-card p-6">
-        <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10">
+      <section className="mt-4 flex items-start gap-4 mk-card p-6">
+        <span className="flex size-11 items-center justify-center rounded-lg bg-primary/10">
           <MessageSquare className="size-5 text-primary" />
         </span>
         <div>
@@ -85,7 +84,7 @@ export default function ContactPage() {
       </section>
 
       {/* company details */}
-      <section className="mt-8 rounded-2xl border bg-card p-6 sm:p-8">
+      <section className="mt-8 mk-card p-6 sm:p-8">
         <div className="flex items-center gap-2">
           <Building2 className="size-5 text-primary" />
           <h2 className="text-lg font-bold">Company details</h2>

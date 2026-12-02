@@ -4,11 +4,9 @@ import Link from "next/link";
 import {
   CheckCircle2, Circle, Sparkles, ShieldCheck, CreditCard, Calendar, ArrowRight,
 } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { RegisterForm } from "@/features/auth/register-form";
-import AnimatedContent from "@/components/reactbits/AnimatedContent";
 import { MarketingHeader, MarketingFooter, pageCls } from "./chrome";
 import { cn } from "@/lib/utils";
 import { APP_NAME } from "@/lib/constants";
@@ -39,22 +37,15 @@ export function JoinView({
       <MarketingHeader signedIn={signedIn} />
 
       {/* ── Split hero: offer (left) + sign-up (right) ─────────────────── */}
-      <section className="relative overflow-hidden border-b pt-20">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 -z-10"
-          style={{
-            background:
-              "radial-gradient(900px 460px at 15% -10%, color-mix(in srgb, #006bff 16%, transparent), transparent 70%)",
-          }}
-        />
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-16">
+      <section className="relative overflow-hidden border-b pt-4">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_20%_0%,var(--mk-glow),transparent)]" />
+        <div className="mx-auto grid max-w-[1392px] gap-10 px-6 py-12 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:py-16">
           {/* Offer */}
           <div className="flex flex-col justify-center">
-            <Badge className="mb-4 w-fit border-[#006bff]/20 bg-[#006bff]/10 text-[#006bff]" variant="secondary">
+            <Badge className="mb-4 w-fit rounded-[3px] border border-dashed border-[var(--mk-subtle)] bg-transparent text-[var(--mk-ink)]" variant="secondary">
               <Sparkles className="mr-1 size-3" /> Offer applied · {campaign.code}
             </Badge>
-            <h1 className="font-display text-balance text-4xl font-bold tracking-[-0.03em] sm:text-5xl">
+            <h1 className="text-balance text-4xl sm:text-6xl">
               {campaign.headline}
             </h1>
             <p className="mt-4 max-w-md text-balance text-muted-foreground sm:text-lg">{campaign.blurb}</p>
@@ -78,20 +69,18 @@ export function JoinView({
 
           {/* Sign-up / continue */}
           <div className="lg:pl-4">
-            <Card className="border shadow-lg shadow-[#006bff]/5">
+            <Card className="mk-card border-0">
               <CardContent className="p-6 sm:p-7">
                 {signedIn ? (
                   <div className="text-center">
-                    <span className="mx-auto flex size-12 items-center justify-center rounded-xl bg-[#006bff]/10 text-[#006bff]">
+                    <span className="mx-auto flex size-12 items-center justify-center rounded-lg bg-[var(--mk-surface-3)] text-[#FFAA00]">
                       <Sparkles className="size-5" />
                     </span>
                     <h2 className="mt-4 text-xl font-bold tracking-tight">You&apos;re signed in</h2>
                     <p className="mt-1.5 text-sm text-muted-foreground">
                       One step left — approve auto-pay and your free month starts immediately.
                     </p>
-                    <Button asChild size="lg" className="mt-5 h-12 w-full text-base">
-                      <Link href={checkout}>Start my free month <ArrowRight className="size-4" /></Link>
-                    </Button>
+                    <Link href={checkout} className="mk-btn mk-btn-sun mt-5 w-full"><ArrowRight className="size-4" />Start my free month</Link>
                     <p className="mt-3 text-xs text-muted-foreground">
                       ₹1 refundable today · ₹0 for {campaign.trialDays} days · cancel anytime
                     </p>
@@ -114,7 +103,7 @@ export function JoinView({
       {/* ── Scroll-stack features ──────────────────────────────────────── */}
       <section className="mx-auto max-w-5xl px-4 pt-12 sm:px-6">
         <div className="text-center">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Everything you unlock</h2>
+          <h2 className="text-3xl sm:text-4xl">Everything you unlock</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-muted-foreground">
             Every feature and AI tool in {planName} — free for {campaign.trialDays} days. Scroll through.
           </p>
@@ -127,9 +116,9 @@ export function JoinView({
       <div className="mx-auto mt-8 w-full max-w-4xl px-4 pb-16 sm:px-6">
         {groups.map((g, i) => (
           <div key={g.group} className="sticky mb-6" style={{ top: 84 + i * 26, zIndex: i + 1 }}>
-            <div className="rounded-3xl border bg-card p-6 shadow-[0_24px_80px_rgba(15,23,42,0.14)] dark:shadow-[0_24px_80px_rgba(0,0,0,0.55)] sm:p-8">
+            <div className="mk-card p-6 shadow-[var(--mk-shadow-card)] sm:p-8">
               <h3 className="flex items-center gap-2 text-lg font-bold tracking-tight sm:text-xl">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-[#006bff]/10 text-[#006bff]">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-[var(--mk-surface-3)] text-[#FFAA00]">
                   <Sparkles className="size-4" />
                 </span>
                 {g.group}
@@ -156,10 +145,10 @@ export function JoinView({
 
       {/* ── FAQ + closing CTA ──────────────────────────────────────────── */}
       <div className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-        <AnimatedContent distance={40} duration={0.6}>
+        <div>
           <section>
             <h2 className="text-xl font-semibold tracking-tight">Questions</h2>
-            <div className="mt-4 divide-y rounded-xl border">
+            <div className="mt-4 divide-y rounded-lg border">
               <Faq q="Will I be charged today?" a={`No. Razorpay authorises ₹1 to set up the auto-pay mandate and refunds it. The plan costs ₹0 for the first ${campaign.trialDays} days.`} />
               <Faq q="What happens after the free month?" a={`On ${firstCharge}, auto-pay charges ₹${price}. We email you before it happens, and you can cancel any time until then.`} />
               <Faq q="How do I cancel?" a="Settings → Billing → Cancel. One click, works during the free month, and you keep access until the period ends." />
@@ -167,21 +156,19 @@ export function JoinView({
             </div>
           </section>
 
-          <section className="mt-10 rounded-2xl border bg-muted/30 p-8 text-center">
+          <section className="mt-10 rounded-lg border bg-muted/30 p-8 text-center">
             <h2 className="text-2xl font-bold tracking-tight">Start your free month of {planName}</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
               {campaign.trialDays} days free, then ₹{price}/{perCycle}. Cancel anytime — no questions.
             </p>
-            <Button asChild size="lg" className="mt-5 h-12 w-full max-w-xs text-base">
-              <Link href={signedIn ? checkout : `/register?callbackUrl=${encodeURIComponent(checkout)}`}>
-                Claim {campaign.code} <ArrowRight className="size-4" />
-              </Link>
-            </Button>
+            <Link href={signedIn ? checkout : `/register?callbackUrl=${encodeURIComponent(checkout)}`} className="mk-btn mk-btn-sun mt-5 w-full max-w-xs">
+              <ArrowRight className="size-4" />Claim {campaign.code}
+            </Link>
             <p className="mt-3 text-xs text-muted-foreground">
               {signedIn ? "You're signed in — this takes about a minute." : `Free ${APP_NAME} account required.`}
             </p>
           </section>
-        </AnimatedContent>
+        </div>
       </div>
 
       <MarketingFooter />
@@ -193,10 +180,10 @@ function Step({ icon, step, title, body, accent }: {
   icon: React.ReactNode; step: string; title: string; body: string; accent?: boolean;
 }) {
   return (
-    <div className={cn("flex gap-3 rounded-xl border p-3.5", accent && "border-[#006bff]/30 bg-[#006bff]/5")}>
+    <div className={cn("flex gap-3 rounded-lg border p-3.5", accent && "border-[#FFAA00] bg-[#FFD400]/10")}>
       <span className={cn(
         "flex size-8 shrink-0 items-center justify-center rounded-lg",
-        accent ? "bg-[#006bff]/15 text-[#006bff]" : "bg-muted text-muted-foreground",
+        accent ? "bg-[#FFD400]/30 text-[#8A5A00]" : "bg-muted text-muted-foreground",
       )}>
         {icon}
       </span>

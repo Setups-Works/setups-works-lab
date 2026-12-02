@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "@/components/icons";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { JsonLd } from "@/components/json-ld";
 import { Button } from "@/components/ui/button";
 import { CTA } from "@/features/lms/colors";
@@ -89,6 +90,7 @@ export default async function PublicCoursePage({ params }: Props) {
           extra={<ReviewsSection courseId={course.id} reviews={reviews} average={course.ratingAvg} count={course.ratingCount} canReview={false} myReview={null} />}
         />
       </div>
+      <SiteFooter />
     </div>
   );
 }

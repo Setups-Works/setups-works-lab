@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "@/components/icons";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { JsonLd } from "@/components/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,8 +56,8 @@ export default async function PublicBundlePage({ params }: Props) {
         </Link>
         <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
           <div className="space-y-6">
-            <header className="space-y-2 rounded-2xl border bg-muted/30 p-5 sm:p-7">
-              <Badge variant="outline" className="border-[#006bff]/25 bg-[#006bff]/10 text-[#006bff]">Bundle · {bundle.courses.length} courses</Badge>
+            <header className="space-y-2 rounded-lg border bg-muted/30 p-5 sm:p-7">
+              <Badge variant="outline" className="border-[var(--mk-line)] bg-[var(--mk-surface-3)] text-[var(--mk-ink)]">Bundle · {bundle.courses.length} courses</Badge>
               <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{bundle.title}</h1>
             </header>
             {bundle.description && <Markdown>{bundle.description}</Markdown>}
@@ -73,7 +74,7 @@ export default async function PublicBundlePage({ params }: Props) {
               </div>
             </section>
           </div>
-          <aside className="space-y-4 rounded-2xl border bg-card p-5 lg:sticky lg:top-20 lg:self-start">
+          <aside className="space-y-4 rounded-lg border bg-card p-5 lg:sticky lg:top-20 lg:self-start">
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-semibold tracking-tight">{formatPrice(bundle.priceInr)}</span>
               {bundle.savingsInr > 0 && <span className="text-sm text-muted-foreground line-through">{formatPrice(bundle.valueInr)}</span>}
@@ -86,6 +87,7 @@ export default async function PublicBundlePage({ params }: Props) {
           </aside>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

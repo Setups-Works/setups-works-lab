@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Markdown } from "@/components/shared/markdown";
 import { DocsSearch } from "@/features/docs/docs-search";
 import { CategoryIcon } from "@/features/docs/category-icon";
@@ -143,14 +144,14 @@ export default async function DocArticlePage({ params }: PageProps) {
             <span className="text-foreground">{article.title}</span>
           </nav>
 
-          <article className="rounded-2xl border bg-card p-6 sm:p-8">
+          <article className="mk-card p-6 sm:p-8">
             <Markdown>{article.body}</Markdown>
           </article>
 
           {/* prev / next */}
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {prev ? (
-              <Link href={`/help/${prev.slug}`} className="group flex items-center gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40">
+              <Link href={`/help/${prev.slug}`} className="group flex items-center gap-3 mk-card p-4 transition-colors hover:border-primary/40">
                 <ArrowLeft className="size-4 shrink-0 text-muted-foreground" />
                 <span className="min-w-0">
                   <span className="block text-[11px] uppercase tracking-wider text-muted-foreground">Previous</span>
@@ -159,7 +160,7 @@ export default async function DocArticlePage({ params }: PageProps) {
               </Link>
             ) : <span />}
             {next && (
-              <Link href={`/help/${next.slug}`} className="group flex items-center gap-3 rounded-xl border bg-card p-4 text-right transition-colors hover:border-primary/40 sm:col-start-2">
+              <Link href={`/help/${next.slug}`} className="group flex items-center gap-3 mk-card p-4 text-right transition-colors hover:border-primary/40 sm:col-start-2">
                 <span className="min-w-0 flex-1">
                   <span className="block text-[11px] uppercase tracking-wider text-muted-foreground">Next</span>
                   <span className="block truncate text-sm font-medium group-hover:text-primary">{next.title}</span>
@@ -179,6 +180,7 @@ export default async function DocArticlePage({ params }: PageProps) {
           </div>
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { MessageSquare, Plus, TrendingUp, Users } from "@/components/icons";
 import { auth } from "@/lib/auth";
 import { countDiscussions } from "@/services/discussions-store";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Button } from "@/components/ui/button";
 import { ForumList } from "@/features/discussions/forum-list";
 import { JsonLd } from "@/components/json-ld";
@@ -88,6 +89,7 @@ export default async function ForumPage() {
       <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
         <ForumList signedIn={signedIn} />
       </div>
+      <SiteFooter />
     </div>
   );
 }

@@ -89,11 +89,11 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10"
-          style={{ background: "radial-gradient(800px 380px at 50% -10%, rgba(0,107,255,0.14), transparent 70%)" }}
+          style={{ background: "radial-gradient(800px 380px at 50% -10%, var(--mk-glow), transparent 70%)" }}
         />
-        <div className="mx-auto max-w-4xl px-4 pb-10 pt-28 text-center sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#006bff]">Brand & product</p>
-          <h1 className="font-display mt-3 text-4xl font-bold tracking-[-0.03em] sm:text-5xl">Design guidelines</h1>
+        <div className="mx-auto max-w-4xl px-4 pb-10 pt-16 text-center sm:px-6">
+          <span className="mk-eb"><span aria-hidden className="mk-eb-mark" />Brand &amp; product</span>
+          <h1 className="mt-5 text-[clamp(38px,5vw,64px)]">Design guidelines</h1>
           <p className="mx-auto mt-4 max-w-xl text-balance text-neutral-600 dark:text-neutral-400">
             The system behind {APP_NAME} — logo, typography, color, illustration and motion. Use it to keep
             everything we ship looking and moving like one product.
@@ -106,7 +106,7 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
             <a
               key={href}
               href={href}
-              className="rounded-full border border-black/[0.08] bg-white/70 px-3.5 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:border-[#006bff]/40 hover:text-[#006bff] dark:border-white/10 dark:bg-white/[0.05] dark:text-neutral-400"
+              className="rounded border border-[var(--mk-line)] bg-[var(--mk-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--mk-muted)] transition-colors hover:border-[var(--mk-ink)] hover:text-[var(--mk-ink)]"
             >
               {label}
             </a>
@@ -118,19 +118,19 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
         {/* ── 1 · Logo ── */}
         <Section id="logo" no="01" title="Logo" sub="The wordmark adapts to its surface; the icon stands alone at small sizes.">
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex h-36 items-center justify-center rounded-2xl border border-black/[0.08] bg-white">
+            <div className="flex h-36 items-center justify-center rounded-lg border border-black/[0.08] bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo.png" alt="Setups Works Lab logo on light" className="h-9 w-auto" />
             </div>
-            <div className="flex h-36 items-center justify-center rounded-2xl border border-white/10 bg-[#0a0a0a]">
+            <div className="flex h-36 items-center justify-center rounded-lg border border-white/10 bg-[#0a0a0a]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/logo-dark.png" alt="Setups Works Lab logo on dark" className="h-9 w-auto" />
             </div>
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="flex items-center justify-center rounded-2xl border border-black/[0.08] bg-white py-6 dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="flex items-center justify-center rounded-lg border border-black/[0.08] bg-white py-6 dark:border-white/10 dark:bg-white/[0.04]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icon-192.png" alt="App icon" className="size-14 rounded-2xl" />
+              <img src="/icon-192.png" alt="App icon" className="size-14 rounded-lg" />
             </div>
             <Rule ok text="Keep clear space around the mark equal to the icon's height ÷ 2." />
             <Rule ok={false} text="Don't recolor, stretch, add effects, or place the mark on low-contrast imagery." />
@@ -140,23 +140,23 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
         {/* ── 2 · Typography ── */}
         <Section id="typography" no="02" title="Typography" sub="Three faces, three jobs: Space Grotesk for marketing display, Geist Sans for the interface, Geist Mono for code. Tight tracking on display sizes.">
           <div className="mb-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-black/[0.08] bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="rounded-lg border border-black/[0.08] bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
               <p className="font-display text-3xl font-bold tracking-tight">Ag</p>
               <p className="mt-1.5 text-sm font-semibold">Space Grotesk</p>
               <p className="font-mono text-[11px] text-neutral-500">font-display · marketing headlines</p>
             </div>
-            <div className="rounded-2xl border border-black/[0.08] bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="rounded-lg border border-black/[0.08] bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
               <p className="text-3xl font-bold tracking-tight">Ag</p>
               <p className="mt-1.5 text-sm font-semibold">Geist Sans</p>
               <p className="font-mono text-[11px] text-neutral-500">font-sans · interface & body</p>
             </div>
-            <div className="rounded-2xl border border-black/[0.08] bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="rounded-lg border border-black/[0.08] bg-white p-4 dark:border-white/10 dark:bg-white/[0.04]">
               <p className="font-mono text-3xl font-medium tracking-tight">Ag</p>
               <p className="mt-1.5 text-sm font-semibold">Geist Mono</p>
               <p className="font-mono text-[11px] text-neutral-500">font-mono · code & metadata</p>
             </div>
           </div>
-          <div className="space-y-5 rounded-2xl border border-black/[0.08] bg-white p-6 dark:border-white/10 dark:bg-white/[0.04] sm:p-8">
+          <div className="space-y-5 rounded-lg border border-black/[0.08] bg-white p-6 dark:border-white/10 dark:bg-white/[0.04] sm:p-8">
             <TypeRow spec="font-display · text-5xl · font-bold · tracking-[-0.03em]"><span className="font-display text-4xl font-bold tracking-[-0.03em] sm:text-5xl">Master coding interviews</span></TypeRow>
             <TypeRow spec="text-2xl · font-bold · tracking-tight"><span className="text-2xl font-bold tracking-tight">Section heading</span></TypeRow>
             <TypeRow spec="text-lg · font-semibold"><span className="text-lg font-semibold">Card title</span></TypeRow>
@@ -198,7 +198,7 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
             </DemoCard>
             <DemoCard label="Glass surface — floating chrome">
               <div className="relative h-36 overflow-hidden rounded-xl border border-black/[0.06] dark:border-white/[0.07]" style={{ background: "linear-gradient(135deg, #cae7ff, #006bff)" }}>
-                <div className="absolute inset-x-6 top-1/2 flex h-14 -translate-y-1/2 items-center justify-between rounded-2xl border border-white/40 bg-white/70 px-4 backdrop-blur-xl dark:border-white/20 dark:bg-white/10">
+                <div className="absolute inset-x-6 top-1/2 flex h-14 -translate-y-1/2 items-center justify-between rounded-lg border border-white/40 bg-white/70 px-4 backdrop-blur-xl dark:border-white/20 dark:bg-white/10">
                   <span className="text-sm font-semibold text-neutral-900 dark:text-white">Glass card</span>
                   <span className="font-mono text-[11px] text-neutral-600 dark:text-neutral-200">backdrop-blur-xl</span>
                 </div>
@@ -219,7 +219,7 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
                 <div className="flex items-center gap-5 text-neutral-700 dark:text-neutral-300">
                   <Code2 className="size-5" /><Bot className="size-5" /><Trophy className="size-5" />
                   <Flame className="size-5" /><Search className="size-5" /><Settings className="size-5" />
-                  <Play className="size-5 text-[#006bff]" />
+                  <Play className="size-5 text-[var(--mk-ink)]" />
                 </div>
                 <p className="font-mono text-[11px] text-neutral-500">Font Awesome solid · 16/20px · currentColor</p>
               </div>
@@ -265,13 +265,13 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1 rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold text-blue-500"><Zap className="size-2.5" /> GO</span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-yellow-500/30 bg-yellow-500/10 px-2 py-0.5 text-[10px] font-bold text-yellow-500"><Crown className="size-2.5" /> PLUS</span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#006bff]/30 bg-[#006bff]/10 px-2 py-0.5 text-[10px] font-semibold text-[#006bff]"><TagIcon className="size-2.5" /> LAUNCH30</span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--mk-line)] bg-[var(--mk-surface-3)] px-2 py-0.5 text-[10px] font-semibold text-[var(--mk-ink)]"><TagIcon className="size-2.5" /> LAUNCH30</span>
               </div>
             </DemoCard>
             <DemoCard label="Inputs">
               <div className="grid gap-2.5">
                 <Input placeholder="you@example.com" />
-                <Input placeholder="Focused state shows the blue ring" className="ring-2 ring-[#006bff]/40" />
+                <Input placeholder="Focused state shows the blue ring" className="ring-2 ring-[#FFAA00]/60" />
               </div>
             </DemoCard>
             <DemoCard label="Card">
@@ -288,7 +288,7 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
             </DemoCard>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <Rule ok text="Radius: 6px controls, 12px cards, 24px marketing surfaces (rounded-3xl)." />
+            <Rule ok text="Radius: 6px controls, 12px cards, 24px marketing surfaces (rounded-[10px])." />
             <Rule ok text="One primary action per view. Everything else is outline or ghost." />
           </div>
         </Section>
@@ -307,7 +307,7 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
         <Section id="assets" no="08" title="Brand assets" sub="Official marks, ready to use. Grab individual files or the whole kit with usage notes and colors.">
           <div className="grid gap-4 sm:grid-cols-2">
             {ASSETS.map((a) => (
-              <div key={a.file} className="overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/10">
+              <div key={a.file} className="overflow-hidden rounded-lg border border-black/[0.08] dark:border-white/10">
                 <div className={cn("flex h-28 items-center justify-center", a.dark ? "bg-[#0a0a0a]" : "bg-white")}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={a.file} alt={a.name} className={a.file.includes("logo") ? "h-8 w-auto" : "size-14"} />
@@ -328,7 +328,7 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
           </div>
 
           {/* One-page bento poster */}
-          <div className="mt-5 overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/10">
+          <div className="mt-5 overflow-hidden rounded-lg border border-black/[0.08] dark:border-white/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/setups-works-lab-brand-bento.png" alt="The full Setups Works Lab brand system on one bento poster" className="w-full" />
             <div className="flex items-center justify-between gap-3 border-t border-black/[0.06] bg-white px-4 py-3 dark:border-white/[0.07] dark:bg-white/[0.04]">
@@ -344,7 +344,7 @@ export function DesignGuidelinesView({ signedIn }: { signedIn: boolean }) {
             </div>
           </div>
 
-          <div className="mt-5 flex flex-col items-center gap-2 rounded-2xl border border-[#006bff]/25 bg-[#006bff]/5 p-6 text-center">
+          <div className="mt-5 flex flex-col items-center gap-2 rounded-lg border border-[var(--mk-line)] bg-[var(--mk-surface-2)] p-6 text-center">
             <p className="text-sm font-semibold">Everything in one kit</p>
             <p className="max-w-md text-xs text-neutral-600 dark:text-neutral-400">
               Wordmarks, icons (SVG + PNG), maskable icon, the bento poster, plus a README with clear-space rules and the color palette.
@@ -377,7 +377,7 @@ function MotionDemos() {
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="rounded-xl border border-[#006bff]/30 bg-[#006bff]/10 px-5 py-2.5 text-sm font-semibold text-[#006bff]"
+            className="rounded-xl border border-[var(--mk-line)] bg-[var(--mk-surface-3)] px-5 py-2.5 text-sm font-semibold text-[var(--mk-ink)]"
           >
             Content enters once
           </motion.div>
@@ -406,7 +406,7 @@ function MotionDemos() {
             <span className="size-2 animate-pulse rounded-full bg-[#28a948]" /> live
           </span>
           <span className="inline-flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-400">
-            <Loader2 className="size-4 animate-spin text-[#006bff]" /> verifying…
+            <Loader2 className="size-4 animate-spin text-[var(--mk-ink)]" /> verifying…
           </span>
         </div>
       </DemoCard>
@@ -417,7 +417,7 @@ function MotionDemos() {
           <motion.div
             animate={{ y: [-6, 6, -6] }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            className="rounded-2xl border border-black/[0.08] bg-white px-5 py-3 text-sm font-semibold shadow-lg dark:border-white/10 dark:bg-white/[0.08]"
+            className="rounded-lg border border-black/[0.08] bg-white px-5 py-3 text-sm font-semibold shadow-lg dark:border-white/10 dark:bg-white/[0.08]"
           >
             Floating card
           </motion.div>
@@ -433,7 +433,7 @@ function Section({ id, no, title, sub, children }: { id: string; no: string; tit
   return (
     <section id={id} className="scroll-mt-24">
       <div className="flex items-baseline gap-3">
-        <span className="font-mono text-sm font-semibold text-[#006bff]">{no}</span>
+        <span className="font-mono text-sm font-semibold text-[var(--mk-ink)]">{no}</span>
         <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
       </div>
       <p className="mt-1.5 max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">{sub}</p>
@@ -446,7 +446,7 @@ function Palette({ label, items }: { label: string; items: { name: string; hex: 
   return (
     <div>
       <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">{label}</p>
-      <div className="overflow-hidden rounded-2xl border border-black/[0.08] dark:border-white/10">
+      <div className="overflow-hidden rounded-lg border border-black/[0.08] dark:border-white/10">
         {items.map((c) => (
           <button
             key={c.name + c.hex}
@@ -479,7 +479,7 @@ function TypeRow({ spec, children }: { spec: string; children: ReactNode }) {
 
 function DemoCard({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-black/[0.08] bg-white p-5 dark:border-white/10 dark:bg-white/[0.04]">
+    <div className="rounded-lg border border-black/[0.08] bg-white p-5 dark:border-white/10 dark:bg-white/[0.04]">
       <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">{label}</p>
       {children}
     </div>

@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { auth } from "@/lib/auth";
 import { listPublishedPosts } from "@/services/blog-store";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { APP_NAME } from "@/lib/constants";
 import { JsonLd } from "@/components/json-ld";
 import { BRAND_KEYWORDS, SITE_URL, graph, ids, itemListLd, mergeKeywords, pageNodes } from "@/lib/seo";
@@ -55,8 +56,7 @@ export default async function BlogIndexPage() {
 
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
         <div className="mb-10 text-center">
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight text-[#006bff]">
-            <span className="size-1.5 rounded-full bg-[#006bff]" /> Blog
+          <span className="mk-eb"><span aria-hidden className="mk-eb-mark" /> Blog
           </span>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
             From the Setups Works Lab team
@@ -68,7 +68,7 @@ export default async function BlogIndexPage() {
         </div>
 
         {posts.length === 0 ? (
-          <p className="rounded-2xl border border-dashed py-16 text-center text-sm text-muted-foreground">
+          <p className="rounded-lg border border-dashed py-16 text-center text-sm text-muted-foreground">
             No posts yet. Check back soon.
           </p>
         ) : (
@@ -77,7 +77,7 @@ export default async function BlogIndexPage() {
               <Link
                 key={p.slug}
                 href={`/blog/${p.slug}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/40"
+                className="group flex flex-col overflow-hidden mk-card transition-colors hover:border-primary/40"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -115,6 +115,7 @@ export default async function BlogIndexPage() {
           </div>
         )}
       </div>
+      <SiteFooter />
     </div>
   );
 }

@@ -78,7 +78,7 @@ export default async function CareerDetailPage({ params }: PageProps) {
           </Link>
 
           <div className="flex items-start gap-4">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
               <CareerIcon name={role.icon} className="size-6 text-primary" />
             </span>
             <div>

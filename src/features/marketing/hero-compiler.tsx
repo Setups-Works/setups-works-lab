@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Loader2, Play, RotateCcw } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
-const ACCENT = "#006bff";
 
 const DEFAULT_CODE = `// Two Sum — edit me, then hit Run ▶
 function twoSum(nums, target) {
@@ -106,14 +105,14 @@ export function HeroCompiler() {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-black/[0.08] bg-white shadow-[0_24px_80px_rgba(0,40,120,0.18)] dark:border-white/10 dark:bg-[#0a0e1a] dark:shadow-[0_24px_80px_rgba(0,40,120,0.35)]">
+    <div className="mk-card overflow-hidden !rounded-[10px] shadow-[0_0_0_1px_var(--mk-line),0_16px_16px_rgba(0,0,0,0.05)]">
       {/* title bar */}
-      <div className="flex items-center gap-1.5 border-b border-black/[0.06] px-4 py-2.5 dark:border-white/10">
+      <div className="flex items-center gap-1.5 border-b border-[var(--mk-line)] px-4 py-2.5">
         <span className="size-2.5 rounded-full bg-[#ff5f57]" />
         <span className="size-2.5 rounded-full bg-[#febc2e]" />
         <span className="size-2.5 rounded-full bg-[#28c840]" />
-        <span className="ml-2 font-mono text-xs text-neutral-500">playground.js</span>
-        <span className="ml-2 hidden rounded-md bg-black/[0.05] px-1.5 py-0.5 text-[10px] font-medium text-neutral-500 sm:inline dark:bg-white/10 dark:text-neutral-400">
+        <span className="ml-2 font-mono text-xs text-[var(--mk-muted)]">playground.js</span>
+        <span className="ml-2 hidden rounded-[3px] bg-[var(--mk-surface-3)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--mk-muted)] sm:inline">
           live · runs in your browser
         </span>
         <div className="ml-auto flex items-center gap-1.5">
@@ -122,7 +121,7 @@ export function HeroCompiler() {
             onClick={() => { setCode(DEFAULT_CODE); setOut([]); setMs(null); }}
             title="Reset code"
             aria-label="Reset code"
-            className="flex size-6 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-black/[0.05] hover:text-neutral-800 dark:hover:bg-white/10 dark:hover:text-white"
+            className="flex size-6 items-center justify-center rounded text-[var(--mk-muted)] transition-colors hover:bg-[var(--mk-surface-3)] hover:text-[var(--mk-ink)]"
           >
             <RotateCcw className="size-3.5" aria-hidden="true" />
           </button>
@@ -131,8 +130,8 @@ export function HeroCompiler() {
             onClick={run}
             disabled={running}
             aria-label={running ? "Running code" : "Run code"}
-            className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold text-white transition-opacity disabled:opacity-60"
-            style={{ background: ACCENT }}
+            className="inline-flex items-center gap-1.5 rounded px-3 py-1 text-[12px] font-semibold text-[#0e1013] transition-opacity disabled:opacity-60"
+            style={{ background: "linear-gradient(76deg,#ffd02e,#ffaa00)" }}
           >
             {running ? <Loader2 className="size-3 animate-spin" aria-hidden="true" /> : <Play className="size-3" aria-hidden="true" />}
             Run
@@ -149,11 +148,11 @@ export function HeroCompiler() {
         autoCapitalize="off"
         autoCorrect="off"
         aria-label="JavaScript playground editor"
-        className="block h-56 w-full resize-none bg-transparent p-4 font-mono text-[11.5px] leading-relaxed text-neutral-700 outline-none sm:h-60 sm:px-5 sm:text-[12.5px] dark:text-neutral-300"
+        className="block h-56 w-full resize-none bg-transparent p-4 font-mono text-[11.5px] leading-relaxed text-[var(--mk-ink-2)] outline-none focus-visible:bg-[var(--mk-surface-2)] sm:h-60 sm:px-5 sm:text-[12.5px]"
       />
 
       {/* output */}
-      <div className="border-t border-black/[0.06] bg-neutral-950 px-4 py-3 font-mono text-[11.5px] leading-relaxed sm:px-5 dark:border-white/10 dark:bg-black/60">
+      <div className="border-t border-[var(--mk-line)] bg-[#0e1013] px-4 py-3 font-mono text-[11.5px] leading-relaxed sm:px-5">
         <div className="mb-1 flex items-center justify-between text-neutral-400">
           <span>{"// output"}</span>
           {ms !== null && (
@@ -181,9 +180,9 @@ export function HeroCompiler() {
       </div>
 
       {/* footer nudge */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-black/[0.06] px-4 py-2.5 text-xs text-neutral-500 sm:px-5 dark:border-white/10 dark:text-neutral-400">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--mk-line)] px-4 py-2.5 text-xs text-[var(--mk-muted)] sm:px-5">
         <span>JavaScript here — 12 languages inside.</span>
-        <Link href="/compiler" className="font-medium underline-offset-4 hover:underline" style={{ color: ACCENT }}>
+        <Link href="/compiler" className="font-semibold text-[var(--mk-ink)] underline underline-offset-4 hover:text-[var(--mk-muted)]">
           Open the full compiler →
         </Link>
       </div>

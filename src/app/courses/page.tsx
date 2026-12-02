@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { JsonLd } from "@/components/json-ld";
 import { CatalogView, type CatalogSearchParams } from "@/features/lms/catalog-view";
 import { auth } from "@/lib/auth";
@@ -44,11 +45,11 @@ export default async function PublicCoursesPage({ searchParams }: { searchParams
             <h2 className="text-lg font-semibold">Bundles</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {bundles.map((b) => (
-                <Link key={b.id} href={`/bundles/${b.slug}`} className="rounded-2xl border bg-card p-4 transition-colors hover:border-[#006bff]/50">
+                <Link key={b.id} href={`/bundles/${b.slug}`} className="mk-card p-4 transition-colors hover:border-[var(--mk-ink)]">
                   <p className="text-xs text-muted-foreground">{b.courses.length} courses</p>
                   <p className="mt-1 font-semibold">{b.title}</p>
                   <p className="mt-2 flex items-baseline gap-2">
-                    <span className="text-lg font-semibold text-[#006bff]">{formatPrice(b.priceInr)}</span>
+                    <span className="text-lg font-semibold text-[var(--mk-ink)]">{formatPrice(b.priceInr)}</span>
                     {b.savingsInr > 0 && <span className="text-xs text-muted-foreground">save {formatPrice(b.savingsInr)}</span>}
                   </p>
                 </Link>
@@ -58,6 +59,7 @@ export default async function PublicCoursesPage({ searchParams }: { searchParams
         )}
         <CatalogView searchParams={await searchParams} basePath="/courses" />
       </div>
+      <SiteFooter />
     </div>
   );
 }

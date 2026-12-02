@@ -19,15 +19,14 @@ export default async function CareersPage() {
   const session = await auth();
 
   return (
-    <div className="relative flex min-h-svh flex-col overflow-hidden bg-background">
+    <div className="relative flex min-h-svh flex-col overflow-x-clip bg-[var(--mk-surface)]">
       <PageAura height={520} />
       <PublicHeader signedIn={!!session?.user} />
 
       <main className="relative z-10 flex-1">
         <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-20">
           <div className="text-center">
-            <span className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight text-primary">
-              <span className="size-1.5 rounded-full bg-primary" /> Careers
+            <span className="mk-eb"><span aria-hidden className="mk-eb-mark" /> Careers
             </span>
             <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Build Setups Works Lab with us</h1>
             <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
@@ -40,9 +39,9 @@ export default async function CareersPage() {
               <Link
                 key={c.slug}
                 href={`/careers/${c.slug}`}
-                className="group flex items-center gap-5 rounded-2xl border bg-card p-6 transition-colors hover:border-primary/40"
+                className="group flex items-center gap-5 mk-card p-6 transition-colors hover:border-primary/40"
               >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
                   <CareerIcon name={c.icon} className="size-6 text-primary" />
                 </span>
                 <div className="min-w-0 flex-1">

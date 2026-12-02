@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { DocsSearch } from "@/features/docs/docs-search";
 import { CategoryIcon } from "@/features/docs/category-icon";
 import { ChevronRight, FileText } from "@/components/icons";
@@ -44,7 +45,7 @@ export default async function HelpHomePage() {
   );
 
   return (
-    <div className="relative min-h-svh overflow-hidden bg-background">
+    <div className="relative min-h-svh overflow-x-clip bg-[var(--mk-surface)]">
       <JsonLd data={ld} />
       <PageAura height={480} />
       <PublicHeader signedIn={!!session?.user} />
@@ -52,8 +53,7 @@ export default async function HelpHomePage() {
       {/* hero + search */}
       <section className="relative z-10 border-b border-black/[0.06] dark:border-white/[0.08]">
         <div className="mx-auto max-w-3xl px-4 py-14 text-center sm:py-20">
-          <span className="inline-flex items-center gap-1.5 text-[13px] font-medium tracking-tight text-[#006bff]">
-            <span className="size-1.5 rounded-full bg-[#006bff]" />{" "}
+          <span className="mk-eb"><span aria-hidden className="mk-eb-mark" />{" "}
             Documentation
           </span>
           <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
@@ -76,9 +76,9 @@ export default async function HelpHomePage() {
             <a
               key={cat.id}
               href={`#${cat.id}`}
-              className="group rounded-2xl border bg-card p-5 transition-colors hover:border-primary/40"
+              className="group mk-card p-5 transition-colors hover:border-primary/40"
             >
-              <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10">
+              <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10">
                 <CategoryIcon name={cat.icon} className="size-5 text-primary" />
               </span>
               <h2 className="mt-3 flex items-center gap-1 text-sm font-semibold">
@@ -111,7 +111,7 @@ export default async function HelpHomePage() {
                   <Link
                     key={a.slug}
                     href={`/help/${a.slug}`}
-                    className="group flex items-start gap-3 rounded-xl border bg-card p-4 transition-colors hover:border-primary/40"
+                    className="group flex items-start gap-3 mk-card p-4 transition-colors hover:border-primary/40"
                   >
                     <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                     <span className="min-w-0">
@@ -150,6 +150,7 @@ export default async function HelpHomePage() {
           </div>
         </div>
       </section>
+      <SiteFooter />
     </div>
   );
 }

@@ -12,7 +12,7 @@ export default function NotFound() {
       <div className="relative">
         <p
           className="text-[120px] font-semibold leading-none tracking-tighter sm:text-[160px]"
-          style={{ color: "#006bff" }}
+          style={{ color: "#FFAA00" }}
         >
           404
         </p>

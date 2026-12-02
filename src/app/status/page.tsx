@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { auth } from "@/lib/auth";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { StatusView } from "@/features/status/status-view";
 import { APP_NAME } from "@/lib/constants";
 
@@ -27,6 +28,7 @@ export default async function StatusPage() {
           <StatusView />
         </div>
       </div>
+      <SiteFooter />
     </div>
   );
 }

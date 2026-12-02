@@ -5,6 +5,7 @@ import { format } from "date-fns";
 import { auth } from "@/lib/auth";
 import { getPublishedPost, incrementBlogViews } from "@/services/blog-store";
 import { PublicHeader } from "@/components/layout/public-header";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { Markdown } from "@/components/shared/markdown";
 import { ArrowLeft } from "@/components/icons";
 import { APP_NAME } from "@/lib/constants";
@@ -107,10 +108,10 @@ export default async function BlogPostPage({ params }: PageProps) {
         <img
           src={`/api/blog/cover/${slug}`}
           alt={post.title}
-          className="mt-6 w-full rounded-2xl border object-cover shadow-sm"
+          className="mt-6 w-full rounded-lg border object-cover shadow-sm"
         />
 
-        <div className="mt-8 rounded-2xl border bg-card p-6 sm:p-8">
+        <div className="mt-8 rounded-lg border bg-card p-6 sm:p-8">
           <Markdown>{post.content}</Markdown>
         </div>
 
@@ -119,6 +120,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           <Link href="/help" className="font-medium text-primary hover:underline">Browse the docs</Link>
         </div>
       </article>
+      <SiteFooter />
     </div>
   );
 }

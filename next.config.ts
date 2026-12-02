@@ -99,8 +99,12 @@ const nextConfig: NextConfig = {
       "@fortawesome/free-regular-svg-icons",
       "recharts",
       "date-fns",
+      "framer-motion",
+      "radix-ui",
+      "react-icons",
     ],
   },
+  compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
