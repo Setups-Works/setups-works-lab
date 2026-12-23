@@ -13,7 +13,8 @@
 | **Phase 3** | Decouple Cross-Domain Workflows via Events | ✅ Completed | Upgraded `DomainEventBus` (idempotent `on()`, `eventId` dedup, retryable failure tracking), added `src/modules/events/` subscribers, refactored `/api/submissions` & `/api/challenges/submit`, added integration tests. |
 | **Phase 4** | Migrate Remaining Core Domains | ✅ Completed (Checkpoint 1 & 2 Complete) | Completed: Step 4.1 `community` ✅, Step 4.2 `billing` ✅, Step 4.3 `problems` ✅, Step 4.4 `ai` ✅, Step 4.5 `admin` ✅, Step 4.6 `identity` ✅. |
 | **Stage 4** | Design System (`DESIGN.md` "Paper & Ink") | ✅ Completed (`902f6be`) | Added `tokens.css`, `theme.css`, `Instrument_Serif`, `check-design.mjs`, aligned `src/components/ui/*` primitives, added `design-system.test.tsx`. |
-| **Stage 5** | UI Redesign (`DESIGN.md` "Paper & Ink") | 🟡 Checkpoint 5.1 Ready (Awaiting Approval) | Redesigned app shell (`app-sidebar`, `sidebar-nav`, `topbar`, `mode-switch`). Not yet committed. |
+| **Stage 5** | UI Redesign (`DESIGN.md` "Paper & Ink") | ✅ Completed | Checkpoints 5.1–5.8 completed and committed separately (`d5587b9` → `91dddc8`). Public landing page & marketing `--lp-*` styles preserved. |
+| **Stage 6** | Final Verification | ✅ Completed | Full Jest (`46/46`, `327/327`), ESLint (`0 errors`), `check:design` (`0 problems`), and `typecheck` (`0 errors` in `src/` & `tests/`; 1 pre-existing error in `e2e/lms.spec.ts:128`). |
 | **Phase 5** | Frontend Feature Alignment & Verification | ⬜ Pending | Align `src/features/*` and run full Jest + Playwright + build verification. |
 
 ## Verification Log
@@ -75,11 +76,19 @@
 - `npm run lint`: **0 errors**, 10 pre-existing warnings.
 - `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
 
-### Phase 4 — Step 4.6: `identity` (Checkpoint 2 Complete)
-- Migrated `src/schemas/{auth,profile}.ts`, `src/lib/{auth-client.tsx,passkey-client.ts,supabase-auth.ts,auth.ts,auth-actions.ts,user-provision.ts,session.ts,api-auth.ts,webauthn.ts,verify-google.ts}`, and `src/services/{account,user-store}.ts` into `src/modules/identity/`.
-- Preserved `"use client"` directives on `src/lib/{auth-client.tsx,passkey-client.ts}` shims and `"use server"` with explicit async wrappers on `src/lib/auth-actions.ts`.
-- Excluded `"use client"` hooks and `"use server"` actions from `src/modules/identity/index.ts` and `src/modules/identity/client.ts` barrels to preserve Next.js compiler boundaries.
-- Kept all 14 compatibility shims intact; zero auth/session/passkey/DB/API changes.
-- `npm test`: **46 suites passed, 327 tests passed** (+3 new regression tests in `tests/unit/module-identity.test.ts`).
-- `npm run lint`: **0 errors**, 10 pre-existing warnings.
-- `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
+### Stage 5 — Paper & Ink UI Redesign (Checkpoints 5.1–5.8)
+- `d5587b9` — Checkpoint 5.1: App shell & navigation (`app-sidebar`, `sidebar-nav`, `topbar`, `mode-switch`, `check-design.mjs`)
+- `8a1c635` — Checkpoint 5.2: Dashboard, Auth & Onboarding
+- `4e50d82` — Checkpoint 5.3: Coding Workspaces (`problems`, `workspace`, `compiler`, `sandbox`, `generate`)
+- `517986c` — Checkpoint 5.4: Learning, Practice & AI Tools (`tracks`, `contests`, `revision`, `analytics`, `ai-tools`)
+- `5202ee4` — Checkpoint 5.5: LMS & Courses (`src/features/lms/*`)
+- `e2734e0` — Checkpoint 5.6: Community, Settings & Billing (`discussions`, `bookmarks`, `notes`, `qa`, `settings`, `subscription`)
+- `35f31f7` — Checkpoint 5.7: Admin Console (`src/features/admin/*`)
+- `91dddc8` — Checkpoint 5.8: Docs & Secondary Public Pages (`info-layout`, `site-footer`, `status-view`, `docs-search`)
+
+### Stage 6 — Final Verification Results
+- **`npm run check:design`:** Exit `0` (`✓ check:design: no problems in src/components/ui, src/styles`).
+- **`npm run lint`:** Exit `0` (`0 errors`, 10 pre-existing warnings).
+- **`npm test`:** Exit `0` (`46 suites passed, 327 tests passed`).
+- **`npm run typecheck`:** Exit `2` — **0 errors** in `src/` and `tests/`; 1 **pre-existing** error in `e2e/lms.spec.ts:128`.
+- **E2E (`playwright`):** Not executed live (requires `.env.local` with Supabase keys and running server).
