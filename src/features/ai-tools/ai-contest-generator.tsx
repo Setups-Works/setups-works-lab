@@ -93,7 +93,7 @@ export function AiContestGenerator() {
               </div>
               {contest.tags?.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
-                  {contest.tags.map((t) => <span key={t} className="rounded bg-background/60 border px-2 py-0.5 text-[10px]">{t}</span>)}
+                  {contest.tags.map((t) => <span key={t} className="rounded bg-background/60 border px-2 py-0.5 text-[11px]">{t}</span>)}
                 </div>
               )}
             </CardContent>

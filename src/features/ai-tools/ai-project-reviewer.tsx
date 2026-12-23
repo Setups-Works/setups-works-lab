@@ -145,7 +145,7 @@ export function AiProjectReviewer() {
                   <div key={i} className={cn("rounded-lg border px-3 py-2.5", SEVERITY_STYLES[issue.severity])}>
                     <div className="flex items-center justify-between mb-0.5">
                       <p className="text-xs font-semibold">{issue.area}</p>
-                      <span className="text-[10px] uppercase font-bold tracking-wide text-muted-foreground">{issue.severity}</span>
+                      <span className="text-[11px] uppercase font-bold tracking-wide text-muted-foreground">{issue.severity}</span>
                     </div>
                     <p className="text-xs text-muted-foreground">{issue.issue}</p>
                     <p className="text-xs text-primary mt-1">→ {issue.suggestion}</p>

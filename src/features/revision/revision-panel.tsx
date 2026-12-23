@@ -20,8 +20,8 @@ interface Card_ {
 
 const QUALITY_LABELS = [
   { label: "Blackout", value: 0, color: "bg-destructive hover:bg-destructive/90" },
-  { label: "Very Hard", value: 1, color: "bg-red-600 hover:bg-red-700" },
-  { label: "Hard", value: 2, color: "bg-amber-500 hover:bg-amber-600" },
+  { label: "Very Hard", value: 1, color: "bg-critical hover:opacity-90" },
+  { label: "Hard", value: 2, color: "bg-warning hover:opacity-90" },
   { label: "Good", value: 3, color: "bg-medium hover:bg-medium/90" },
   { label: "Easy", value: 4, color: "bg-easy hover:bg-easy/90" },
   { label: "Perfect", value: 5, color: "bg-primary hover:bg-primary/90" },
@@ -135,7 +135,7 @@ export function RevisionPanel() {
               {QUALITY_LABELS.map((q) => (
                 <Button
                   key={q.value}
-                  className={cn("text-white text-xs", q.color)}
+                  className={cn("text-paper text-xs", q.color)}
                   onClick={() => submitRating(q.value)}
                   disabled={rating}
                 >
