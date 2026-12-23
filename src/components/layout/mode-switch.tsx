@@ -22,7 +22,7 @@ export function ModeSwitch({ className, onNavigate }: { className?: string; onNa
   const current = isLearnPath(pathname) ? "learn" : "practice";
 
   return (
-    <div role="tablist" aria-label="Mode" className={cn("items-center rounded-lg border bg-muted/50 p-0.5", className)}>
+    <div role="tablist" aria-label="Mode" className={cn("items-center rounded-ctl bg-sunken p-[3px]", className)}>
       {MODES.map((mode) => {
         const active = mode.id === current;
         return (
@@ -33,8 +33,10 @@ export function ModeSwitch({ className, onNavigate }: { className?: string; onNa
             aria-selected={active}
             onClick={onNavigate}
             className={cn(
-              "flex-1 rounded-md px-3 py-1 text-center text-xs font-medium transition-colors",
-              active ? (mode.id === "learn" ? "bg-[#006bff] text-white" : "bg-background text-foreground") : "text-muted-foreground hover:text-foreground",
+              "flex-1 rounded-tab px-3 py-1 text-center text-[12.5px] transition-colors duration-[140ms]",
+              active
+                ? "bg-raised font-medium text-ink shadow-[0_0_0_1px_var(--line)]"
+                : "text-ink-3 hover:text-ink",
             )}
           >
             {mode.label}

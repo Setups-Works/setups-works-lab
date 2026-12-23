@@ -32,6 +32,10 @@ const RULES = [
 ];
 
 function* files(dir) {
+  if (statSync(dir).isFile()) {
+    if (EXT.test(dir)) yield dir;
+    return;
+  }
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name.startsWith(".")) continue;
     const p = join(dir, name);

@@ -12,7 +12,8 @@
 | **Phase 2** | Pilot Vertical Modules (`execution` & `lms`) | ✅ Completed | Extracted `src/modules/execution/` and `src/modules/lms/` (with `client.ts` / server boundary), kept compatibility shims, split `src/core/cache` from `src/core/rate-limit`, added regression tests. |
 | **Phase 3** | Decouple Cross-Domain Workflows via Events | ✅ Completed | Upgraded `DomainEventBus` (idempotent `on()`, `eventId` dedup, retryable failure tracking), added `src/modules/events/` subscribers, refactored `/api/submissions` & `/api/challenges/submit`, added integration tests. |
 | **Phase 4** | Migrate Remaining Core Domains | ✅ Completed (Checkpoint 1 & 2 Complete) | Completed: Step 4.1 `community` ✅, Step 4.2 `billing` ✅, Step 4.3 `problems` ✅, Step 4.4 `ai` ✅, Step 4.5 `admin` ✅, Step 4.6 `identity` ✅. |
-| **Stage 4** | Design System (`DESIGN.md` "Paper & Ink") | 🟡 Verified (Awaiting Commit/Stage 5 Approval) | Added `tokens.css`, `theme.css`, `Instrument_Serif`, `check-design.mjs`, aligned `src/components/ui/*` primitives, added `design-system.test.tsx`. |
+| **Stage 4** | Design System (`DESIGN.md` "Paper & Ink") | ✅ Completed (`902f6be`) | Added `tokens.css`, `theme.css`, `Instrument_Serif`, `check-design.mjs`, aligned `src/components/ui/*` primitives, added `design-system.test.tsx`. |
+| **Stage 5** | UI Redesign (`DESIGN.md` "Paper & Ink") | 🟡 Checkpoint 5.1 Ready (Awaiting Approval) | Redesigned app shell (`app-sidebar`, `sidebar-nav`, `topbar`, `mode-switch`). Not yet committed. |
 | **Phase 5** | Frontend Feature Alignment & Verification | ⬜ Pending | Align `src/features/*` and run full Jest + Playwright + build verification. |
 
 ## Verification Log

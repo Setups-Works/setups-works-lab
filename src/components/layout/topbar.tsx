@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useSession, signOut } from "@/lib/auth-client";
 import { LogOut, Menu, Search, Settings, User } from "@/components/icons";
 import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -42,18 +43,18 @@ export function Topbar() {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b px-3 glass-strong sm:gap-3 sm:px-4">
+    <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-line bg-paper px-3 sm:gap-3 sm:px-4">
       {/* mobile: full-nav drawer + compact logo */}
       <div className="flex items-center gap-1 md:hidden">
         <Sheet open={navOpen} onOpenChange={setNavOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" aria-label="Open navigation">
-              <Menu className="size-5" />
+              <Menu className="size-4.5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="left" className="flex w-72 flex-col gap-0 p-0">
+          <SheetContent side="left" className="flex w-72 flex-col gap-0 border-r border-line bg-side p-0">
             <SheetTitle className="sr-only">Navigation</SheetTitle>
-            <div className="flex h-14 items-center border-b px-4">
+            <div className="flex h-12 items-center border-b border-line px-4">
               <Logo href="/dashboard" />
             </div>
             <div className="px-3 pt-3">
@@ -68,14 +69,13 @@ export function Topbar() {
       {/* desktop: wide search field */}
       <Button
         variant="outline"
-        className="hidden h-9 w-64 justify-start gap-2 text-muted-foreground sm:flex"
+        size="md"
+        className="hidden w-64 justify-start gap-2 bg-side text-ink-3 sm:flex"
         onClick={() => setOpen(true)}
       >
-        <Search className="size-4" />
-        <span className="text-sm">Search...</span>
-        <kbd className="pointer-events-none ml-auto rounded border bg-muted px-1.5 font-mono text-[10px]">
-          ⌘K
-        </kbd>
+        <Search className="size-3.5" />
+        <span className="text-[13px]">Search...</span>
+        <Kbd className="pointer-events-none ml-auto">⌘K</Kbd>
       </Button>
       {/* mobile: icon-only search */}
       <Button
