@@ -11,7 +11,7 @@
 | **Phase 1** | Shared Core & Module Conventions | ✅ Completed | Created `src/core/{db,auth,cache,storage,observability,events}` barrels, `DomainEventBus` with `EventOutboxPort`, ESLint `@/modules/*/*` boundary rule, and unit tests. |
 | **Phase 2** | Pilot Vertical Modules (`execution` & `lms`) | ✅ Completed | Extracted `src/modules/execution/` and `src/modules/lms/` (with `client.ts` / server boundary), kept compatibility shims, split `src/core/cache` from `src/core/rate-limit`, added regression tests. |
 | **Phase 3** | Decouple Cross-Domain Workflows via Events | ✅ Completed | Upgraded `DomainEventBus` (idempotent `on()`, `eventId` dedup, retryable failure tracking), added `src/modules/events/` subscribers, refactored `/api/submissions` & `/api/challenges/submit`, added integration tests. |
-| **Phase 4** | Migrate Remaining Core Domains | 🟡 In Progress (Checkpoint 1) | Step 4.1 `community` ✅; next: Step 4.2 `billing`, Step 4.3 `problems` (pause after Checkpoint 1). |
+| **Phase 4** | Migrate Remaining Core Domains | 🟡 In Progress (Checkpoint 1) | Step 4.1 `community` ✅, Step 4.2 `billing` ✅; next: Step 4.3 `problems` (pause after Checkpoint 1). |
 | **Phase 5** | Frontend Feature Alignment & Verification | ⬜ Pending | Align `src/features/*` and run full Jest + Playwright + build verification. |
 
 ## Verification Log
@@ -38,5 +38,13 @@
 - Migrated `src/lib/{campaigns,newsletter}.ts` and `src/services/{discussions,blog,feedback,qa}-store.ts` into `src/modules/community/` (`client.ts` pure barrel vs `server/newsletter.ts` Node crypto + `services/*`).
 - Kept all 6 compatibility shims intact.
 - `npm test`: **40 suites passed, 302 tests passed** (+2 new regression tests in `tests/unit/module-community.test.ts`).
+- `npm run lint`: **0 errors**, 10 pre-existing warnings.
+- `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
+
+### Phase 4 — Step 4.2: `billing`
+- Migrated `src/lib/{plans,coupon-math,billing-ledger,razorpay,coupons,invoice-html}.ts` and `src/services/billing-{store,activate,ledger}.ts` into `src/modules/billing/` (`client.ts` pure barrel vs `server/*` Razorpay/coupons/invoices + `services/*`).
+- `billing/services/ledger.ts` depends only on `@/modules/lms/client` (strictly acyclic).
+- Kept all 9 compatibility shims intact; zero secret/price/schema/signature changes.
+- `npm test`: **41 suites passed, 306 tests passed** (+4 new regression tests in `tests/unit/module-billing.test.ts` verifying shims, client-safe boundary, HMAC-SHA256 checkout/webhook verification, and `amountForPlan`).
 - `npm run lint`: **0 errors**, 10 pre-existing warnings.
 - `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
