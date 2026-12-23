@@ -26,9 +26,9 @@ import type { DashboardData } from "@/services/stats";
 import { ActivityHeatmap } from "./heatmap";
 
 const TIER_STYLES: Record<string, string> = {
-  bronze: "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
-  silver: "border-slate-400/40 bg-slate-400/10 text-slate-600 dark:text-slate-300",
-  gold: "border-yellow-500/50 bg-yellow-400/10 text-yellow-600 dark:text-yellow-300",
+  bronze: "at-amber tint",
+  silver: "at-slate tint",
+  gold: "at-amber tint",
 };
 
 /** Small SVG progress ring showing level completion */
@@ -40,16 +40,16 @@ function LevelRing({ level, percent }: { level: number; percent: number }) {
   return (
     <div className="relative size-19 shrink-0">
       <svg viewBox="0 0 76 76" className="size-full -rotate-90">
-        <circle cx="38" cy="38" r={radius} fill="none" strokeWidth="6" className="stroke-muted" />
+        <circle cx="38" cy="38" r={radius} fill="none" strokeWidth="6" className="stroke-sunken" />
         <circle
           cx="38" cy="38" r={radius} fill="none" strokeWidth="6" strokeLinecap="round"
-          className="stroke-[#006bff]"
+          className="stroke-data"
           strokeDasharray={`${dash} ${circumference - dash}`}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">Lvl</span>
-        <span className="text-xl font-bold leading-none">{level}</span>
+        <span className="text-[11px] font-medium uppercase tracking-wide text-ink-3">Lvl</span>
+        <span className="font-mono text-xl font-semibold leading-none tabular-nums text-ink">{level}</span>
       </div>
     </div>
   );
@@ -87,7 +87,7 @@ export function StatsOverview({
     <div className="space-y-4 sm:space-y-5">
       {/* ── identity + level ─────────────────────────────────────── */}
       <Card className="overflow-hidden py-0">
-        <div className="h-1.5 w-full bg-[#006bff]" />
+        <div className="h-1.5 w-full bg-data" />
         <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
           <div className="flex min-w-0 flex-1 items-center gap-4">
             <Avatar className="size-14 shrink-0 border-2 border-primary/40 sm:size-16">
@@ -316,7 +316,7 @@ export function StatsOverview({
                         {submission.title}
                       </span>
                       {submission.language && (
-                        <Badge variant="outline" className="hidden text-[10px] sm:inline-flex">
+                        <Badge variant="outline" className="hidden text-[11px] sm:inline-flex">
                           {submission.language}
                         </Badge>
                       )}
@@ -349,7 +349,7 @@ function StatCard({
   sub: string;
 }) {
   return (
-    <Card className="py-0 transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/15 hover:shadow-md">
+    <Card className="py-0 transition-colors duration-[140ms] hover:bg-hover">
       <CardContent className="p-4 sm:p-5">
         <div className={cn("mb-3 flex size-9 items-center justify-center rounded-lg", tone)}>
           <Icon className="size-4.5" />

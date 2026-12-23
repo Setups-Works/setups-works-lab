@@ -28,10 +28,10 @@ export default async function DashboardPage() {
       {/* greeting — renders immediately from JWT, no DB needed */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Welcome back, <span className="text-2xl font-bold tracking-tight sm:text-3xl text-[#006bff]" >{firstName}</span> 👋
+          <h1 className="font-display text-[clamp(26px,3vw,32px)] leading-[1.1] font-semibold tracking-[-0.022em] text-ink">
+            Welcome back, <span className="text-accent">{firstName}</span>
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1.5 text-[13.5px] text-ink-3">
             {format(new Date(), "EEEE, MMMM d")} — keep the streak alive.
           </p>
         </div>
@@ -91,18 +91,18 @@ async function DashboardData({ userId }: { userId: string }) {
     <>
       {daily && (
         <Link href={`/problems/${daily.slug}`} className="group mb-5 block sm:mb-6">
-          <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 transition-colors group-hover:border-foreground/30">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#006bff] text-white">
+          <div className="flex flex-wrap items-center gap-3 rounded-card bg-raised px-4 py-3 shadow-[inset_0_0_0_1px_var(--line)] transition-colors group-hover:bg-hover">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-tile bg-ink text-paper">
               <Flame className="size-4.5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-[12px] font-medium uppercase tracking-wide text-ink-3">
                 Daily challenge · +{XP_DAILY_CHALLENGE_BONUS} bonus XP
               </p>
-              <p className="truncate text-sm font-semibold">{daily.title}</p>
+              <p className="truncate text-[14px] font-medium text-ink">{daily.title}</p>
             </div>
             <DifficultyBadge difficulty={daily.difficulty} />
-            <ArrowRight className="size-4 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="size-4 shrink-0 text-ink-2 transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
           </div>
         </Link>
       )}
@@ -116,15 +116,15 @@ function DashboardDataSkeleton() {
   return (
     <div className="animate-pulse space-y-5">
       {/* daily challenge placeholder */}
-      <div className="h-16 rounded-xl bg-muted" />
+      <div className="h-16 rounded-card bg-sunken" />
       {/* stats cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[...Array(4)].map((_, i) => <div key={i} className="h-24 rounded-xl bg-muted" />)}
+        {[...Array(4)].map((_, i) => <div key={i} className="h-24 rounded-card bg-sunken" />)}
       </div>
       {/* heatmap + submissions */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="h-52 rounded-xl bg-muted" />
-        <div className="h-52 rounded-xl bg-muted" />
+        <div className="h-52 rounded-card bg-sunken" />
+        <div className="h-52 rounded-card bg-sunken" />
       </div>
     </div>
   );
