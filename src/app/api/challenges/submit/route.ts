@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/lib/api-auth";
-import { enforceRateLimit } from "@/lib/rate-limit";
+import { requireUser } from "@/core/auth";
+import { domainEvents } from "@/core/events";
+import { enforceRateLimit } from "@/core/rate-limit";
 import { enforceAiCredit } from "@/services/ai-credits";
+import { registerSubmissionEventHandlers } from "@/modules/events";
 import { challengeSubmitSchema } from "@/schemas/challenge";
 import {
   recordToFiles,
@@ -14,12 +16,8 @@ import {
 } from "@/services/submissions";
 import { complete, isAiConfigured } from "@/services/ai/groq";
 import { getPrompt } from "@/services/ai/prompts";
-import {
-  recordAcceptedSolve,
-  recordDailyActivity,
-} from "@/services/gamification";
+import { recordAcceptedSolve } from "@/services/gamification";
 import type { Difficulty } from "@/lib/constants";
-import { getPostHogServer } from "@/lib/posthog-server";
 
 export const maxDuration = 60;
 
@@ -134,30 +132,40 @@ export async function POST(req: NextRequest) {
 
   await incrementChallengeStats(challenge.id, accepted);
 
+  const firstAccept = accepted && !priorAccepted;
   let rewards = null;
-  await recordDailyActivity(session.user.id, accepted);
   if (accepted) {
     rewards = await recordAcceptedSolve({
       userId: session.user.id,
       kind: "frontend",
       difficulty: challenge.difficulty as Difficulty,
-      firstAccept: accepted && !priorAccepted,
+      firstAccept,
       tags: [challenge.tech, ...challenge.tags],
     });
   }
 
-  const posthog = getPostHogServer();
-  posthog?.capture({
-    distinctId: session.user.id,
-    event: "challenge_submitted",
-    properties: {
-      verdict: review.verdict,
-      score: review.score,
-      tech: challenge.tech,
-      difficulty: challenge.difficulty,
-      first_accept: accepted && !priorAccepted,
-    },
+  registerSubmissionEventHandlers();
+  await domainEvents.emit("challenge.completed", {
+    userId: session.user.id,
+    challengeId: challenge.id,
+    verdict: review.verdict,
+    score: review.score,
+    tech: challenge.tech,
+    difficulty: challenge.difficulty as Difficulty,
+    tags: challenge.tags,
+    accepted,
+    firstAccept,
   });
+  if (accepted) {
+    await domainEvents.emit("challenge.accepted", {
+      userId: session.user.id,
+      challengeId: challenge.id,
+      challengeSlug: challenge.id,
+      firstAccept,
+      difficulty: challenge.difficulty as Difficulty,
+      tags: [challenge.tech, ...challenge.tags],
+    });
+  }
 
   return NextResponse.json({
     score: review.score,

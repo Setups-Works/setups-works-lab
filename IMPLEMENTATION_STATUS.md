@@ -10,8 +10,8 @@
 | **Phase 0** | Repository Audit & Transformation Plan | ✅ Completed | Audited full codebase, stack, integrations, and documented plan in `audit-report.md`. |
 | **Phase 1** | Shared Core & Module Conventions | ✅ Completed | Created `src/core/{db,auth,cache,storage,observability,events}` barrels, `DomainEventBus` with `EventOutboxPort`, ESLint `@/modules/*/*` boundary rule, and unit tests. |
 | **Phase 2** | Pilot Vertical Modules (`execution` & `lms`) | ✅ Completed | Extracted `src/modules/execution/` and `src/modules/lms/` (with `client.ts` / server boundary), kept compatibility shims, split `src/core/cache` from `src/core/rate-limit`, added regression tests. |
-| **Phase 3** | Decouple Cross-Domain Workflows via Events | ⬜ Pending Approval | Wire `submission.accepted` / `challenge.accepted` subscribers (`gamification`, `contests`, `lms`, `analytics`). |
-| **Phase 4** | Migrate Remaining Core Domains | ⬜ Pending | `billing`, `problems`, `ai`, `community`, `identity`, `admin`. |
+| **Phase 3** | Decouple Cross-Domain Workflows via Events | ✅ Completed | Upgraded `DomainEventBus` (idempotent `on()`, `eventId` dedup, retryable failure tracking), added `src/modules/events/` subscribers, refactored `/api/submissions` & `/api/challenges/submit`, added integration tests. |
+| **Phase 4** | Migrate Remaining Core Domains | ⬜ Pending Approval | `billing`, `problems`, `ai`, `community`, `identity`, `admin`. |
 | **Phase 5** | Frontend Feature Alignment & Verification | ⬜ Pending | Align `src/features/*` and run full Jest + Playwright + build verification. |
 
 ## Verification Log
@@ -26,3 +26,10 @@
 - `npm run lint`: **0 errors**, 10 pre-existing warnings (0 warnings in new/migrated module files).
 - `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
 - Key architectural fix surfaced by regression tests: split `src/core/cache/index.ts` (runtime-agnostic Redis/cache) from `src/core/rate-limit/index.ts` (`next/server` HTTP guard) so modules like `execution` never pull `next/server` into worker/test environments.
+
+### Phase 3 (Post-Implementation)
+- `npm test`: **39 suites passed, 300 tests passed** (+5 new integration tests in `tests/unit/submission-events.test.ts`).
+- `npm run lint`: **0 errors**, 10 pre-existing warnings.
+- `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
+- **Delivery guarantee note:** Delivery is in-process with `Promise.allSettled` handler isolation, idempotent handler registration (safe across HMR), bounded `eventId` deduplication (only recorded when all handlers succeed so failures stay retryable), structured error logging, and the `EventOutboxPort` hook. No persistent DB/queue outbox table was added in this phase (per no-unnecessary-infrastructure rule), so cross-restart durable delivery is not claimed yet.
+- **Business-rule preservation:** `scoreContestSolve` remains pre-insert to populate `submissions.contest_id` without schema changes; `recordAcceptedSolve` remains awaited for immediate `{ rewards }` in the HTTP response payload.

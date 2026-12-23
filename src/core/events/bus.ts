@@ -2,6 +2,7 @@ import type {
   DomainEventHandler,
   DomainEventMap,
   DomainEventName,
+  EmitOptions,
   EmitResult,
   EventOutboxPort,
   HandlerFailure,
@@ -12,21 +13,27 @@ interface RegisteredHandler<K extends DomainEventName> {
   fn: DomainEventHandler<K>;
 }
 
+const MAX_PROCESSED_IDS = 1000;
+
 /**
  * Lightweight, reliable in-process domain event bus.
  *
- * - Isolates subscriber failures via `Promise.allSettled` so one failing
- *   handler never blocks or crashes other subscribers.
- * - Reports all failures in `EmitResult` and logs them so events are never
- *   silently lost.
- * - Supports an optional `EventOutboxPort` to durably enqueue failed handlers
- *   or deferred background events when configured.
+ * - Idempotent registration: registering the same `handlerName` for an event
+ *   replaces the previous handler, preventing duplicate execution on HMR.
+ * - Optional `eventId` deduplication: skips duplicate emits of the same
+ *   `(event, eventId)` once all handlers have succeeded.
+ * - Failure isolation: `Promise.allSettled` ensures one failing handler never
+ *   blocks other subscribers, and failures are logged and returned explicitly.
+ * - Outbox hook: forwards failed events to an optional `EventOutboxPort` when
+ *   configured. (Note: without a persistent outbox attached, delivery is
+ *   in-process only and does not survive process crashes.)
  */
 export class DomainEventBus {
   private handlers = new Map<
     DomainEventName,
     RegisteredHandler<DomainEventName>[]
   >();
+  private processedIds = new Set<string>();
   private outbox: EventOutboxPort | null = null;
 
   /** Attach an optional durable outbox for failed/deferred event delivery. */
@@ -36,6 +43,7 @@ export class DomainEventBus {
 
   /**
    * Register a named subscriber for a domain event.
+   * Replaces any existing handler with the same `handlerName` on `event`.
    * Returns an unsubscribe function.
    */
   on<K extends DomainEventName>(
@@ -48,7 +56,12 @@ export class DomainEventBus {
       name: handlerName,
       fn: handler as DomainEventHandler<DomainEventName>,
     };
-    list.push(entry);
+    const existingIdx = list.findIndex((h) => h.name === handlerName);
+    if (existingIdx >= 0) {
+      list[existingIdx] = entry;
+    } else {
+      list.push(entry);
+    }
     this.handlers.set(event, list);
 
     return () => {
@@ -71,7 +84,19 @@ export class DomainEventBus {
   async emit<K extends DomainEventName>(
     event: K,
     payload: DomainEventMap[K],
+    options?: EmitOptions,
   ): Promise<EmitResult> {
+    const dedupKey = options?.eventId ? `${event}:${options.eventId}` : null;
+    if (dedupKey && this.processedIds.has(dedupKey)) {
+      return {
+        event,
+        totalHandlers: 0,
+        succeeded: 0,
+        failures: [],
+        deduplicated: true,
+      };
+    }
+
     const list = this.handlers.get(event) ?? [];
     if (list.length === 0) {
       return { event, totalHandlers: 0, succeeded: 0, failures: [] };
@@ -116,6 +141,16 @@ export class DomainEventBus {
       }
     }
 
+    // Only mark eventId as processed when every handler succeeded so failed
+    // events remain eligible for retry.
+    if (dedupKey && failures.length === 0) {
+      this.processedIds.add(dedupKey);
+      if (this.processedIds.size > MAX_PROCESSED_IDS) {
+        const oldest = this.processedIds.values().next().value;
+        if (oldest !== undefined) this.processedIds.delete(oldest);
+      }
+    }
+
     return {
       event,
       totalHandlers: list.length,
@@ -124,9 +159,10 @@ export class DomainEventBus {
     };
   }
 
-  /** Remove all registered handlers (primarily for unit tests). */
+  /** Remove all registered handlers and processed event IDs (primarily for tests). */
   clear(): void {
     this.handlers.clear();
+    this.processedIds.clear();
   }
 }
 
