@@ -40,17 +40,17 @@ const SEVERITIES = [
 
 const SEVERITY_CLS: Record<string, string> = {
   low: "text-muted-foreground",
-  medium: "text-blue-500",
-  high: "text-amber-500",
-  critical: "text-red-500",
+  medium: "text-data",
+  high: "text-warning",
+  critical: "text-critical",
 };
 const BUG_STATUS_LABEL: Record<string, string> = {
   new: "New", triaged: "Triaged", in_progress: "In progress",
   fixed: "Fixed", wontfix: "Won't fix", duplicate: "Duplicate",
 };
 const BUG_STATUS_CLS: Record<string, string> = {
-  new: "text-blue-500", triaged: "text-violet-500", in_progress: "text-amber-500",
-  fixed: "text-green-500", wontfix: "text-muted-foreground", duplicate: "text-muted-foreground",
+  new: "text-data", triaged: "text-violet-500", in_progress: "text-warning",
+  fixed: "text-success", wontfix: "text-muted-foreground", duplicate: "text-muted-foreground",
 };
 
 interface MeResponse {
@@ -138,7 +138,7 @@ function ApplyForm() {
 
       <div className="mt-6 space-y-5">
         <div className="space-y-1.5">
-          <Label>Why do you want to join? <span className="text-red-500">*</span></Label>
+          <Label>Why do you want to join? <span className="text-critical">*</span></Label>
           <Textarea
             value={motivation} onChange={(e) => setMotivation(e.target.value)} rows={4} maxLength={2000}
             placeholder="What draws you to QA? How do you like to test software?"
@@ -197,8 +197,8 @@ function ApplyForm() {
 function StatusCard({
   icon: Icon, title, body, tone,
 }: { icon: typeof Clock; title: string; body: string; tone: "amber" | "muted" | "green" }) {
-  const toneCls = tone === "amber" ? "bg-amber-500/15 text-amber-500"
-    : tone === "green" ? "bg-green-500/15 text-green-500"
+  const toneCls = tone === "amber" ? "bg-amber-500/15 text-warning"
+    : tone === "green" ? "bg-green-500/15 text-success"
     : "bg-muted text-muted-foreground";
   return (
     <div className="rounded-2xl border bg-card p-8 text-center">
@@ -217,7 +217,7 @@ function ApprovedView({ bugs }: { bugs: MeResponse["bugs"] }) {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2 rounded-lg border border-green-500/30 bg-green-500/5 px-4 py-2.5 text-sm">
-        <CheckCircle2 className="size-4 text-green-500" />
+        <CheckCircle2 className="size-4 text-success" />
         <span className="font-medium text-green-600 dark:text-green-400">You&rsquo;re an approved QA contributor.</span>
       </div>
 

@@ -55,11 +55,11 @@ export function SettingsView({ sections }: { sections: SettingsSection[] }) {
                 className={cn(
                   "flex shrink-0 snap-start items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors md:w-full",
                   on
-                    ? "bg-[#006bff]/8 font-medium text-foreground ring-1 ring-inset ring-[#006bff]/15"
+                    ? "bg-hover font-medium text-ink shadow-[inset_0_0_0_1px_var(--line)]"
                     : "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
                 )}
               >
-                <span className={cn("flex shrink-0", on && "text-[#006bff]")}>{s.icon}</span>
+                <span className={cn("flex shrink-0", on && "text-accent")}>{s.icon}</span>
                 {s.label}
               </button>
             );

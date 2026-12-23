@@ -59,16 +59,16 @@ export function PricingCards({
         <div className="flex items-center gap-1 rounded-xl border bg-muted/40 p-1">
           <button
             onClick={() => setCycle("monthly")}
-            className={cn("rounded-lg px-4 py-1.5 text-sm font-medium transition-colors", cycle === "monthly" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground")}
+            className={cn("rounded-lg px-4 py-1.5 text-sm font-medium transition-colors", cycle === "monthly" ? "bg-raised text-ink shadow-[0_0_0_1px_var(--line)]" : "text-muted-foreground hover:text-foreground")}
           >
             Monthly
           </button>
           <button
             onClick={() => setCycle("yearly")}
-            className={cn("flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors", cycle === "yearly" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground")}
+            className={cn("flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors", cycle === "yearly" ? "bg-raised text-ink shadow-[0_0_0_1px_var(--line)]" : "text-muted-foreground hover:text-foreground")}
           >
             Yearly
-            <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">Save 2 months</span>
+            <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[11px] font-bold text-primary">Save 2 months</span>
           </button>
         </div>
       </div>
@@ -104,12 +104,12 @@ export function PricingCards({
                 <div className="flex items-center gap-2">
                   <h3 className="text-xl font-bold">{plan.name}</h3>
                   {isCurrentPlan && (
-                    <span className="rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                    <span className="rounded-full border border-primary/30 bg-primary/5 px-2 py-0.5 text-[11px] font-semibold text-primary">
                       Current plan
                     </span>
                   )}
                   {!isFree && !paymentsEnabled && !isCurrentPlan && (
-                    <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-500">
+                    <span className="rounded-full border at-blue tint px-2 py-0.5 text-[11px] font-semibold text-data">
                       Coming soon
                     </span>
                   )}
@@ -175,7 +175,7 @@ export function PricingCards({
                   </Button>
                   {plan.id === "go" && (
                     <Link href="/beta/join" className="block">
-                      <Button className="w-full gap-1.5 border-blue-500/40 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20" variant="outline">
+                      <Button className="w-full gap-1.5 border-data/40 bg-accent-wash text-data hover:bg-hover" variant="outline">
                         Get Go free via Beta →
                       </Button>
                     </Link>

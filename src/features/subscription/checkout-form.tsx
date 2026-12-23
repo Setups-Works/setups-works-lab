@@ -385,7 +385,7 @@ export function CheckoutForm({
               >
                 <span
                   className={cn(
-                    "flex size-4.5 items-center justify-center rounded-full border text-[10px] tabular-nums",
+                    "flex size-4.5 items-center justify-center rounded-full border text-[11px] tabular-nums",
                     i === stepIndex
                       ? "border-primary bg-primary text-primary-foreground"
                       : i < stepIndex
@@ -436,7 +436,7 @@ export function CheckoutForm({
             </div>
 
             <div className="mt-5">
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Pay with</p>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Pay with</p>
               <div className="flex flex-wrap gap-1.5">
                 {["UPI", "Cards", "NetBanking", "Wallets", "EMI"].map((m) => (
                   <span key={m} className="rounded-full border bg-background px-2.5 py-1 text-[11px] font-medium text-muted-foreground">

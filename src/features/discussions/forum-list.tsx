@@ -30,10 +30,10 @@ interface Discussion {
 }
 
 const KIND_STYLES: Record<string, { label: string; cls: string }> = {
-  discussion: { label: "Discussion", cls: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
+  discussion: { label: "Discussion", cls: "at-blue tint" },
   solution: { label: "Solution", cls: "bg-primary/10 text-primary border-primary/20" },
-  question: { label: "Question", cls: "bg-purple-500/10 text-purple-500 border-purple-500/20" },
-  editorial: { label: "Editorial", cls: "bg-green-500/10 text-green-600 border-green-500/20" },
+  question: { label: "Question", cls: "at-violet tint" },
+  editorial: { label: "Editorial", cls: "at-green tint" },
 };
 
 const KINDS = ["All", "Discussion", "Solution", "Question"] as const;
@@ -83,7 +83,7 @@ export function ForumList({ signedIn }: { signedIn: boolean }) {
               onClick={() => { setKind(k); setPage(1); }}
               className={cn(
                 "rounded-md px-3 py-1 text-xs font-medium transition-colors",
-                kind === k ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                kind === k ? "bg-raised text-ink shadow-[0_0_0_1px_var(--line)]" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {k}
@@ -132,11 +132,11 @@ export function ForumList({ signedIn }: { signedIn: boolean }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     {d.isPinned && (
-                      <span className="inline-flex items-center gap-1 rounded border border-primary/30 bg-primary/5 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                      <span className="inline-flex items-center gap-1 rounded border border-primary/30 bg-primary/5 px-1.5 py-0.5 text-[11px] font-bold text-primary">
                         📌 Pinned
                       </span>
                     )}
-                    <span className={cn("inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium", kindStyle.cls)}>
+                    <span className={cn("inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium", kindStyle.cls)}>
                       {kindStyle.label}
                     </span>
                     <p className="text-sm font-semibold leading-snug group-hover:text-primary">
@@ -148,7 +148,7 @@ export function ForumList({ signedIn }: { signedIn: boolean }) {
                     <span className="flex items-center gap-1">
                       <Avatar className="size-4">
                         <AvatarImage src={d.author.image} />
-                        <AvatarFallback className="text-[8px]">{d.author.name[0]}</AvatarFallback>
+                        <AvatarFallback className="text-[11px]">{d.author.name[0]}</AvatarFallback>
                       </Avatar>
                       @{d.author.username}
                     </span>
@@ -165,7 +165,7 @@ export function ForumList({ signedIn }: { signedIn: boolean }) {
                     <div className="mt-1.5 flex flex-wrap items-center gap-1">
                       <Tag className="size-3 text-muted-foreground/50" />
                       {d.tags.slice(0, 4).map((t) => (
-                        <span key={t} className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        <span key={t} className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
                           {t}
                         </span>
                       ))}
