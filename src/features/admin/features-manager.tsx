@@ -20,8 +20,8 @@ interface CatalogItem {
 
 const PLAN_OPTIONS: { id: PlanId; label: string; icon: typeof Zap | null; cls: string }[] = [
   { id: "free", label: "Free", icon: null, cls: "data-[on=true]:bg-muted data-[on=true]:text-foreground" },
-  { id: "go", label: "Go", icon: Zap, cls: "data-[on=true]:bg-blue-500 data-[on=true]:text-white" },
-  { id: "plus", label: "Plus", icon: Crown, cls: "data-[on=true]:bg-yellow-500 data-[on=true]:text-black" },
+  { id: "go", label: "Go", icon: Zap, cls: "data-[on=true]:bg-data data-[on=true]:text-paper" },
+  { id: "plus", label: "Plus", icon: Crown, cls: "data-[on=true]:bg-warning data-[on=true]:text-ink" },
 ];
 
 export function FeaturesManager() {
@@ -107,7 +107,7 @@ export function FeaturesManager() {
                         <div className="flex items-center gap-2">
                           <p className="text-sm font-medium">{item.label}</p>
                           {item.kind === "tool" && (
-                            <span className="rounded-full border px-1.5 py-0.5 text-[10px] text-muted-foreground">Tool</span>
+                            <span className="rounded-full border px-1.5 py-0.5 text-[11px] text-muted-foreground">Tool</span>
                           )}
                           {current !== "free" && <Lock className="size-3 text-muted-foreground" />}
                         </div>

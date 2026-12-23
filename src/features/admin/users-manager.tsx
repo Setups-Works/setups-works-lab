@@ -88,8 +88,8 @@ interface AdminUser {
 
 const PLAN_META = {
   free: { label: "Free", color: "text-muted-foreground", bg: "bg-muted/50 border-border", icon: null },
-  go:   { label: "Go",   color: "text-blue-400",      bg: "bg-blue-500/10 border-blue-500/30", icon: Zap },
-  plus: { label: "Plus", color: "text-yellow-400",      bg: "bg-yellow-500/10 border-yellow-500/30", icon: Crown },
+  go:   { label: "Go",   color: "text-data",      bg: "bg-blue-500/10 border-blue-500/30", icon: Zap },
+  plus: { label: "Plus", color: "text-warning",      bg: "bg-yellow-500/10 border-yellow-500/30", icon: Crown },
 } as const;
 
 function PlanBadge({ plan, betaUser }: { plan: string; betaUser: boolean }) {
@@ -97,12 +97,12 @@ function PlanBadge({ plan, betaUser }: { plan: string; betaUser: boolean }) {
   const Icon = meta.icon;
   return (
     <div className="flex items-center gap-1.5">
-      <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold", meta.bg, meta.color)}>
+      <span className={cn("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold", meta.bg, meta.color)}>
         {Icon && <Icon className="size-2.5" />}
         {meta.label}
       </span>
       {betaUser && (
-        <span className="inline-flex items-center gap-0.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-bold text-purple-400">
+        <span className="inline-flex items-center gap-0.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[11px] font-bold text-ink-2">
           <Sparkles className="size-2.5" /> Beta
         </span>
       )}
@@ -120,7 +120,7 @@ function SubscriptionStatus({ user }: { user: AdminUser }) {
     return <span className="text-[11px] text-primary font-medium">Trial · {daysLeft}d left</span>;
   }
   if (user.betaUser && user.plan !== "free") {
-    return <span className="text-[11px] text-purple-400 font-medium">Beta access</span>;
+    return <span className="text-[11px] text-ink-2 font-medium">Beta access</span>;
   }
   if (isExpired) {
     return <span className="text-[11px] text-destructive font-medium">Expired</span>;
@@ -158,7 +158,7 @@ function StatCard({ label, value, accent }: { label: string; value: string | num
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border bg-muted/20 py-3 px-2 gap-0.5">
       <span className={cn("text-lg font-black tabular-nums leading-none", accent ?? "text-foreground")}>{value}</span>
-      <span className="text-[10px] text-muted-foreground mt-1">{label}</span>
+      <span className="text-[11px] text-muted-foreground mt-1">{label}</span>
     </div>
   );
 }
@@ -235,26 +235,26 @@ function UserDetailSheet({
 
           <div className="mt-3 flex flex-wrap gap-1.5">
             {user.providers.map((p) => (
-              <Badge key={p} variant="outline" className="text-[10px] capitalize">{p}</Badge>
+              <Badge key={p} variant="outline" className="text-[11px] capitalize">{p}</Badge>
             ))}
             <Badge
               variant={user.role === "admin" ? "default" : "secondary"}
-              className="text-[10px] capitalize"
+              className="text-[11px] capitalize"
             >
               {user.role}
             </Badge>
             {user.banned && (
-              <Badge variant="destructive" className="text-[10px]">Banned</Badge>
+              <Badge variant="destructive" className="text-[11px]">Banned</Badge>
             )}
             {user.betaUser && (
-              <span className="inline-flex items-center gap-0.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-purple-400">
+              <span className="inline-flex items-center gap-0.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-[11px] font-semibold text-ink-2">
                 <Sparkles className="size-2.5" /> Beta
               </span>
             )}
             {user.campaign && (
               <span
                 title={`Joined via the /join offer link (${user.campaign})`}
-                className="inline-flex items-center gap-0.5 rounded-full border border-[#006bff]/30 bg-[#006bff]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#006bff]"
+                className="inline-flex items-center gap-0.5 rounded-full border border-data/30 bg-accent-wash px-1.5 py-0.5 text-[11px] font-semibold text-accent"
               >
                 <Tag className="size-2.5" /> {user.campaign}
               </span>
@@ -311,13 +311,13 @@ function UserDetailSheet({
               </div>
               <div className="text-right">
                 {isExpired && (
-                  <span className="inline-flex items-center rounded-full bg-destructive/10 border border-destructive/30 px-2 py-0.5 text-[10px] font-bold text-destructive">Expired</span>
+                  <span className="inline-flex items-center rounded-full bg-destructive/10 border border-destructive/30 px-2 py-0.5 text-[11px] font-bold text-destructive">Expired</span>
                 )}
                 {isOnTrial && (
-                  <span className="inline-flex items-center rounded-full bg-primary/10 border border-primary/30 px-2 py-0.5 text-[10px] font-bold text-primary">Trial</span>
+                  <span className="inline-flex items-center rounded-full bg-primary/10 border border-primary/30 px-2 py-0.5 text-[11px] font-bold text-primary">Trial</span>
                 )}
                 {!isExpired && !isOnTrial && user.plan !== "free" && (
-                  <span className="inline-flex items-center rounded-full bg-green-500/10 border border-green-500/30 px-2 py-0.5 text-[10px] font-bold text-green-400">Active</span>
+                  <span className="inline-flex items-center rounded-full at-green tint px-2 py-0.5 text-[11px] font-medium">Active</span>
                 )}
               </div>
             </div>
@@ -328,7 +328,7 @@ function UserDetailSheet({
                 <InfoRow label={user.billingCycle ? "Renews" : "Expires"}>
                   <span className="flex flex-col items-end gap-0.5">
                     <span>{format(planExpiry, "MMM d, yyyy")}</span>
-                    <span className="text-[10px] font-normal text-muted-foreground">
+                    <span className="text-[11px] font-normal text-muted-foreground">
                       {formatDistanceToNow(planExpiry, { addSuffix: true })}
                     </span>
                   </span>
@@ -341,7 +341,7 @@ function UserDetailSheet({
               )}
               {user.campaign && (
                 <InfoRow label="Joined via offer">
-                  <span className="inline-flex items-center gap-1 font-semibold text-[#006bff]">
+                  <span className="inline-flex items-center gap-1 font-semibold text-accent">
                     <Tag className="size-3" /> {user.campaign}
                   </span>
                 </InfoRow>
@@ -356,7 +356,7 @@ function UserDetailSheet({
 
             {/* Grant access: plan × duration */}
             <div className="space-y-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Grant access</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Grant access</p>
               <div className="grid grid-cols-2 gap-2">
                 <Select value={grantPlan} onValueChange={(v) => setGrantPlan(v as "go" | "plus")}>
                   <SelectTrigger className="h-9 w-full text-sm"><SelectValue /></SelectTrigger>
@@ -380,7 +380,7 @@ function UserDetailSheet({
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-9 w-full gap-1.5 border-blue-500/40 text-blue-400 hover:bg-blue-500/10 text-xs font-semibold"
+                  className="h-9 w-full gap-1.5 border-blue-500/40 text-data hover:bg-blue-500/10 text-xs font-semibold"
                   onClick={grantAccess}
                 >
                   <Zap className="size-3.5" /> Grant {grantPlan === "go" ? "Go" : "Plus"}
@@ -400,7 +400,7 @@ function UserDetailSheet({
 
             {/* Trial controls */}
             <div className="space-y-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Trial</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Trial</p>
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   size="sm"
@@ -427,7 +427,7 @@ function UserDetailSheet({
                   <RotateCcw className="size-3.5" /> Reset eligibility
                 </Button>
               </div>
-              <p className="text-[10px] leading-relaxed text-muted-foreground">
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
                 Resetting lets the account start a fresh card-on-file trial (e.g. a /join offer) again.
               </p>
             </div>
@@ -444,29 +444,29 @@ function UserDetailSheet({
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Solved breakdown</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Solved breakdown</p>
               <div className="grid grid-cols-3 gap-2">
-                <StatCard label="Easy" value={user.solvedBreakdown.easy} accent="text-green-400" />
-                <StatCard label="Medium" value={user.solvedBreakdown.medium} accent="text-yellow-400" />
-                <StatCard label="Hard" value={user.solvedBreakdown.hard} accent="text-red-400" />
+                <StatCard label="Easy" value={user.solvedBreakdown.easy} accent="text-success" />
+                <StatCard label="Medium" value={user.solvedBreakdown.medium} accent="text-warning" />
+                <StatCard label="Hard" value={user.solvedBreakdown.hard} accent="text-critical" />
               </div>
             </div>
 
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Streak</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">Streak</p>
               <div className="grid grid-cols-2 gap-2">
                 <div className="flex items-center gap-3 rounded-xl border bg-muted/20 px-3.5 py-3">
-                  <Flame className="size-5 text-amber-500 shrink-0" />
+                  <Flame className="size-5 text-warning shrink-0" />
                   <div>
                     <p className="text-lg font-black leading-none">{user.streak}</p>
-                    <p className="text-[10px] text-muted-foreground mt-1">Current</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">Current</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 rounded-xl border bg-muted/20 px-3.5 py-3">
                   <Flame className="size-5 text-muted-foreground/50 shrink-0" />
                   <div>
                     <p className="text-lg font-black leading-none">{user.longestStreak}</p>
-                    <p className="text-[10px] text-muted-foreground mt-1">Longest</p>
+                    <p className="text-[11px] text-muted-foreground mt-1">Longest</p>
                   </div>
                 </div>
               </div>
@@ -479,12 +479,12 @@ function UserDetailSheet({
 
             <div className="rounded-xl border divide-y divide-border/50 overflow-hidden">
               <InfoRow label="User ID">
-                <span className="font-mono text-[10px] text-muted-foreground">{user.id.slice(-8)}</span>
+                <span className="font-mono text-[11px] text-muted-foreground">{user.id.slice(-8)}</span>
               </InfoRow>
               <InfoRow label="Providers">
                 <div className="flex gap-1 flex-wrap justify-end">
                   {user.providers.map((p) => (
-                    <Badge key={p} variant="outline" className="text-[10px] capitalize">{p}</Badge>
+                    <Badge key={p} variant="outline" className="text-[11px] capitalize">{p}</Badge>
                   ))}
                 </div>
               </InfoRow>
@@ -494,7 +494,7 @@ function UserDetailSheet({
             </div>
 
             <div className="space-y-2">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Role</p>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Role</p>
               <Select value={user.role} onValueChange={(role) => onPatch({ role })}>
                 <SelectTrigger className="h-9 w-full text-sm">
                   <SelectValue />
@@ -542,7 +542,7 @@ function UserDetailSheet({
                   <AlertDialogCancel>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={(e) => { e.preventDefault(); onDelete(); }}
-                    className="bg-destructive text-white hover:bg-destructive/90"
+                    className="bg-critical text-paper hover:bg-destructive/90"
                   >
                     {deleting ? <Loader2 className="size-4 animate-spin" /> : "Delete user"}
                   </AlertDialogAction>
@@ -651,12 +651,12 @@ export function UsersManager() {
           <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
             <span>{users.length} users</span>
             {paidCount > 0 && (
-              <span className="flex items-center gap-1 text-blue-400">
+              <span className="flex items-center gap-1 text-data">
                 <Zap className="size-3" /> {paidCount} paid
               </span>
             )}
             {betaCount > 0 && (
-              <span className="flex items-center gap-1 text-purple-400">
+              <span className="flex items-center gap-1 text-ink-2">
                 <Sparkles className="size-3" /> {betaCount} beta
               </span>
             )}
@@ -730,7 +730,7 @@ export function UsersManager() {
                   <TableCell>
                     {user.streak > 0 ? (
                       <span className="flex items-center gap-1 text-sm">
-                        <Flame className="size-3.5 text-amber-500" />
+                        <Flame className="size-3.5 text-warning" />
                         {user.streak}
                       </span>
                     ) : (

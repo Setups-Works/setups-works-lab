@@ -58,7 +58,7 @@ export function InsightsView() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <span className="flex size-7 items-center justify-center rounded-md bg-[#006bff]/10 text-[#006bff]"><TrendingUp className="size-4" /></span>
+        <span className="flex size-7 items-center justify-center rounded-md bg-ink/10 text-accent"><TrendingUp className="size-4" /></span>
         <h2 className="text-sm font-semibold">PostHog — Product Analytics</h2>
         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-easy">
           <span className="size-1.5 animate-pulse rounded-full bg-easy" /> live · auto-refresh 30s
@@ -116,7 +116,7 @@ function Stat({ icon, label, hint, value, accent, warn }: {
         {icon}
         {label}{hint && <span className="text-muted-foreground/60">· {hint}</span>}
       </div>
-      <p className={`mt-1 text-2xl font-semibold tabular-nums ${accent ? "text-[#006bff]" : warn ? "text-warning" : ""}`}>{value}</p>
+      <p className={`mt-1 text-2xl font-semibold tabular-nums ${accent ? "text-accent" : warn ? "text-warning" : ""}`}>{value}</p>
     </div>
   );
 }

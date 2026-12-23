@@ -34,9 +34,9 @@ interface Application {
 }
 
 const STATUS_CLS: Record<string, string> = {
-  new: "text-blue-500",
-  reviewing: "text-amber-500",
-  shortlisted: "text-green-500",
+  new: "text-data",
+  reviewing: "text-warning",
+  shortlisted: "text-success",
   rejected: "text-muted-foreground",
 };
 

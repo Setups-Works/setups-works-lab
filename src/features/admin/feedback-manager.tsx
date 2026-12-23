@@ -23,9 +23,9 @@ interface FeedbackItem {
 }
 
 const TYPE_META = {
-  feature: { label: "Feature", cls: "bg-blue-500/10 text-blue-500 border-blue-500/30" },
-  bug: { label: "Bug", cls: "bg-red-500/10 text-red-500 border-red-500/30" },
-  issue: { label: "Issue", cls: "bg-amber-500/10 text-amber-500 border-amber-500/30" },
+  feature: { label: "Feature", cls: "at-blue tint" },
+  bug: { label: "Bug", cls: "at-red tint" },
+  issue: { label: "Issue", cls: "at-amber tint" },
 } as const;
 
 const STATUS_FILTERS = ["all", "new", "read", "resolved"] as const;

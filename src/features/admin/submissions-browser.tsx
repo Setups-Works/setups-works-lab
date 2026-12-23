@@ -136,11 +136,11 @@ export function SubmissionsBrowser() {
                   </TableCell>
                   <TableCell>
                     {submission.language ? (
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-[11px]">
                         {submission.language}
                       </Badge>
                     ) : (
-                      <Badge variant="secondary" className="text-[10px]">
+                      <Badge variant="secondary" className="text-[11px]">
                         {submission.kind}
                       </Badge>
                     )}

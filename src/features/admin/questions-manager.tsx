@@ -317,7 +317,7 @@ export function QuestionsManager() {
                     {question.category}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-[11px]">
                       {question.source}
                     </Badge>
                   </TableCell>
@@ -605,7 +605,7 @@ export function DeleteButton({
                 event.preventDefault();
                 mutation.mutate();
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="bg-critical text-paper hover:bg-destructive/90"
             >
               {mutation.isPending ? (
                 <Loader2 className="size-4 animate-spin" />
