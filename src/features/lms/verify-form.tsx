@@ -72,10 +72,10 @@ export function VerifyForm({ initialCode = "" }: { initialCode?: string }) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="rounded-xl border border-green-500/30 bg-green-500/5 p-5"
+            className="rounded-xl border border-success/30 bg-success/5 p-5"
             role="status"
           >
-            <p className="flex items-center gap-2 text-sm font-semibold text-green-600">
+            <p className="flex items-center gap-2 text-sm font-semibold text-success">
               <Check className="size-4" /> Genuine certificate
             </p>
             <p className="mt-3 text-lg font-bold">{result.learnerName}</p>

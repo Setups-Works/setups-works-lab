@@ -20,7 +20,7 @@ export function EnrolledCourseCard({ item }: { item: MyCourse }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={course.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover" />
         ) : (
-          <div className="flex size-full items-center justify-center text-[#006bff]/60">
+          <div className="flex size-full items-center justify-center text-ink-3">
             <GraduationCap className="size-10" />
           </div>
         )}

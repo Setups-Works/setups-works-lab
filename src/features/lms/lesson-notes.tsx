@@ -76,7 +76,7 @@ export function LessonNotes({ lessonId }: { lessonId: string }) {
                   type="button"
                   title="Jump to this moment"
                   onClick={() => player.seek(n.atSeconds as number)}
-                  className="shrink-0 rounded bg-[#006bff]/10 px-1.5 py-0.5 font-mono text-xs text-[#006bff] hover:bg-[#006bff]/20"
+                  className="shrink-0 rounded bg-accent-wash px-1.5 py-0.5 font-mono text-xs text-accent hover:bg-hover"
                 >
                   {formatTimestamp(n.atSeconds)}
                 </button>
