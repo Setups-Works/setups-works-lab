@@ -11,7 +11,7 @@
 | **Phase 1** | Shared Core & Module Conventions | ✅ Completed | Created `src/core/{db,auth,cache,storage,observability,events}` barrels, `DomainEventBus` with `EventOutboxPort`, ESLint `@/modules/*/*` boundary rule, and unit tests. |
 | **Phase 2** | Pilot Vertical Modules (`execution` & `lms`) | ✅ Completed | Extracted `src/modules/execution/` and `src/modules/lms/` (with `client.ts` / server boundary), kept compatibility shims, split `src/core/cache` from `src/core/rate-limit`, added regression tests. |
 | **Phase 3** | Decouple Cross-Domain Workflows via Events | ✅ Completed | Upgraded `DomainEventBus` (idempotent `on()`, `eventId` dedup, retryable failure tracking), added `src/modules/events/` subscribers, refactored `/api/submissions` & `/api/challenges/submit`, added integration tests. |
-| **Phase 4** | Migrate Remaining Core Domains | 🟡 Checkpoint 2 In Progress | Completed: Step 4.1 `community` ✅, Step 4.2 `billing` ✅, Step 4.3 `problems` ✅, Step 4.4 `ai` ✅. Pending approval: Step 4.5 `admin`, Step 4.6 `identity`. |
+| **Phase 4** | Migrate Remaining Core Domains | 🟡 Checkpoint 2 In Progress | Completed: Step 4.1 `community` ✅, Step 4.2 `billing` ✅, Step 4.3 `problems` ✅, Step 4.4 `ai` ✅, Step 4.5 `admin` ✅. Pending approval: Step 4.6 `identity`. |
 | **Stage 4** | Design System (`DESIGN.md` "Paper & Ink") | 🟡 Verified (Awaiting Commit/Stage 5 Approval) | Added `tokens.css`, `theme.css`, `Instrument_Serif`, `check-design.mjs`, aligned `src/components/ui/*` primitives, added `design-system.test.tsx`. |
 | **Phase 5** | Frontend Feature Alignment & Verification | ⬜ Pending | Align `src/features/*` and run full Jest + Playwright + build verification. |
 
@@ -63,5 +63,13 @@
 - Resolved duplicate `currentPeriod` export collision between `credits.ts` and `gen-quota.ts` by aliasing `genQuotaCurrentPeriod` in `src/modules/ai/index.ts`.
 - Kept all 12 compatibility shims intact.
 - `npm test`: **44 suites passed, 322 tests passed** (+2 new regression tests in `tests/unit/module-ai.test.ts`).
+- `npm run lint`: **0 errors**, 10 pre-existing warnings.
+- `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
+
+### Phase 4 — Step 4.5: `admin`
+- Migrated `src/lib/{site-config-shared,feature-catalog,crawlers,site-config,crawler-hits,verify-crawler}.ts` and `src/services/{admin-stats,insights,feature-access,status,job-application-store}.ts` into `src/modules/admin/` (`client.ts` Edge/client-safe barrel vs `server/*` + `services/*`).
+- Preserved Edge middleware safety (`src/lib/crawlers.ts` shim points to pure `shared/crawlers.ts`).
+- Kept all 11 compatibility shims intact; zero permission/API/DB changes.
+- `npm test`: **45 suites passed, 324 tests passed** (+2 new regression tests in `tests/unit/module-admin.test.ts`).
 - `npm run lint`: **0 errors**, 10 pre-existing warnings.
 - `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
