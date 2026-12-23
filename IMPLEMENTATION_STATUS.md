@@ -11,7 +11,7 @@
 | **Phase 1** | Shared Core & Module Conventions | ✅ Completed | Created `src/core/{db,auth,cache,storage,observability,events}` barrels, `DomainEventBus` with `EventOutboxPort`, ESLint `@/modules/*/*` boundary rule, and unit tests. |
 | **Phase 2** | Pilot Vertical Modules (`execution` & `lms`) | ✅ Completed | Extracted `src/modules/execution/` and `src/modules/lms/` (with `client.ts` / server boundary), kept compatibility shims, split `src/core/cache` from `src/core/rate-limit`, added regression tests. |
 | **Phase 3** | Decouple Cross-Domain Workflows via Events | ✅ Completed | Upgraded `DomainEventBus` (idempotent `on()`, `eventId` dedup, retryable failure tracking), added `src/modules/events/` subscribers, refactored `/api/submissions` & `/api/challenges/submit`, added integration tests. |
-| **Phase 4** | Migrate Remaining Core Domains | ⬜ Pending Approval | `billing`, `problems`, `ai`, `community`, `identity`, `admin`. |
+| **Phase 4** | Migrate Remaining Core Domains | 🟡 In Progress (Checkpoint 1) | Step 4.1 `community` ✅; next: Step 4.2 `billing`, Step 4.3 `problems` (pause after Checkpoint 1). |
 | **Phase 5** | Frontend Feature Alignment & Verification | ⬜ Pending | Align `src/features/*` and run full Jest + Playwright + build verification. |
 
 ## Verification Log
@@ -33,3 +33,10 @@
 - `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
 - **Delivery guarantee note:** Delivery is in-process with `Promise.allSettled` handler isolation, idempotent handler registration (safe across HMR), bounded `eventId` deduplication (only recorded when all handlers succeed so failures stay retryable), structured error logging, and the `EventOutboxPort` hook. No persistent DB/queue outbox table was added in this phase (per no-unnecessary-infrastructure rule), so cross-restart durable delivery is not claimed yet.
 - **Business-rule preservation:** `scoreContestSolve` remains pre-insert to populate `submissions.contest_id` without schema changes; `recordAcceptedSolve` remains awaited for immediate `{ rewards }` in the HTTP response payload.
+
+### Phase 4 — Step 4.1: `community`
+- Migrated `src/lib/{campaigns,newsletter}.ts` and `src/services/{discussions,blog,feedback,qa}-store.ts` into `src/modules/community/` (`client.ts` pure barrel vs `server/newsletter.ts` Node crypto + `services/*`).
+- Kept all 6 compatibility shims intact.
+- `npm test`: **40 suites passed, 302 tests passed** (+2 new regression tests in `tests/unit/module-community.test.ts`).
+- `npm run lint`: **0 errors**, 10 pre-existing warnings.
+- `npm run typecheck`: **0 errors in `src/` and `tests/`** (1 pre-existing error in `e2e/lms.spec.ts:128`).
