@@ -201,7 +201,7 @@ export function ProblemsList({ signedIn }: Props) {
                     <Badge
                       key={company}
                       variant="secondary"
-                      className="px-1.5 py-0 text-[10px]"
+                      className="px-1.5 py-0 text-[11px]"
                     >
                       {company}
                     </Badge>

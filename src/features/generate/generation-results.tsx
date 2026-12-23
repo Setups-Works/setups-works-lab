@@ -47,7 +47,7 @@ export function GenerationResults({ result }: { result: GenerateResult }) {
                 <span className="min-w-0 flex-1 truncate text-sm font-medium">
                   {question.title}
                 </span>
-                <Badge variant="secondary" className="hidden text-[10px] sm:inline-flex">
+                <Badge variant="secondary" className="hidden text-[11px] sm:inline-flex">
                   {question.category}
                 </Badge>
                 <DifficultyBadge difficulty={question.difficulty} />

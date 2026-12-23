@@ -89,7 +89,7 @@ export function TestResults({
               )}
               {custom ? "Custom input" : `Test case ${index + 1}`}
               {result.hidden && (
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-[11px]">
                   hidden
                 </Badge>
               )}
@@ -129,7 +129,7 @@ function Field({
 }) {
   return (
     <div>
-      <p className="mb-0.5 text-[10px] font-sans uppercase tracking-wide text-muted-foreground">
+      <p className="mb-0.5 text-[11px] font-sans uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
       <pre

@@ -134,7 +134,7 @@ function BriefPanel({ challenge }: { challenge: ChallengeDetail }) {
                     {FRONTEND_TECH_LABELS[tech(challenge)]}
                   </Badge>
                   {challenge.tags.map((tag) => (
-                    <Badge key={tag} variant="outline" className="text-[10px]">
+                    <Badge key={tag} variant="outline" className="text-[11px]">
                       {tag}
                     </Badge>
                   ))}

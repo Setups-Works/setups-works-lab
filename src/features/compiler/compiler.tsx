@@ -86,12 +86,12 @@ const STATUS_META: Record<
   ExecutionStatus,
   { label: string; className: string }
 > = {
-  success: { label: "Success", className: "text-green-600 border-green-600" },
+  success: { label: "Success", className: "text-success border-success" },
   compile_error: { label: "Compile Error", className: "" },
   runtime_error: { label: "Runtime Error", className: "" },
   timeout: {
     label: "Time Limit Exceeded",
-    className: "text-yellow-600 border-yellow-600",
+    className: "text-warning border-warning",
   },
   internal_error: { label: "Internal Error", className: "" },
 };
@@ -362,7 +362,7 @@ export function Compiler() {
             className={cn(
               "rounded-md px-3 py-1 text-xs font-medium transition-colors",
               mode === m
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-raised text-ink shadow-[0_0_0_1px_var(--line)]"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
