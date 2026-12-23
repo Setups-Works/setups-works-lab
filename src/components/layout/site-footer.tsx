@@ -25,7 +25,7 @@ export function SiteFooter() {
           <p className="order-2 sm:order-1">© {new Date().getFullYear()} {APP_NAME}</p>
           <div className="order-1 flex items-center gap-1.5 sm:order-2">
             from the
-            <Heart className="size-3 fill-red-500 text-red-500" />
+            <Heart className="size-3 fill-critical text-critical" />
             <img src="/white.png" alt="Setups Works" className="hidden h-5 w-auto dark:inline-block" />
             <img src="/black.png" alt="Setups Works" className="inline-block h-5 w-auto dark:hidden" />
           </div>

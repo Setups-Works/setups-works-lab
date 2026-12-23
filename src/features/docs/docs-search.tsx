@@ -57,7 +57,7 @@ export function DocsSearch({
       />
 
       {q.trim() && (
-        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border bg-popover shadow-lg">
+        <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-card border border-line bg-raised shadow-pop">
           {results.length === 0 ? (
             <p className="px-4 py-6 text-center text-sm text-muted-foreground">
               No results for &ldquo;{q}&rdquo;. Try a different term.
@@ -76,7 +76,7 @@ export function DocsSearch({
                     <span className="min-w-0">
                       <span className="flex items-center gap-2">
                         <span className="truncate text-sm font-medium">{r.title}</span>
-                        <span className="shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        <span className="shrink-0 rounded-pill border border-line px-1.5 py-0.5 text-[11px] text-ink-3">
                           {r.categoryTitle}
                         </span>
                       </span>
