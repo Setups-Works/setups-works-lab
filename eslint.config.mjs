@@ -19,9 +19,9 @@ const eslintConfig = [
         {
           patterns: [
             {
-              group: ["@/modules/*/*", "@/modules/*/**"],
+              group: ["@/modules/*/*", "@/modules/*/**", "!@/modules/*/client"],
               message:
-                "Import from the module's public barrel (@/modules/<domain>) instead of internal files.",
+                "Import from the module's public barrel (@/modules/<domain> or @/modules/<domain>/client) instead of internal files.",
             },
           ],
         },
