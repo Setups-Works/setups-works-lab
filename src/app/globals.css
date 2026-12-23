@@ -1,10 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
+@import "../styles/tokens.css";
+@import "../styles/theme.css";
 
 :root {
-  /* Landing page tokens — light mode */
+  /* Landing page tokens — light mode (preserved for public marketing site, DESIGN.md §12) */
   --lp-page:        #f8f8fc;
   --lp-card:        #ffffff;
   --lp-card-raised: #f0f0f8;
@@ -21,54 +21,25 @@
   --lp-header-bg:   rgba(248,248,252,0.92);
   --lp-hero-fade:   #f8f8fc;
 
-  /* ── Geist design system — Light theme ── */
-  --radius: 0.5rem; /* controls 6px (md), cards 12px (xl) */
-  --background: #ffffff;
-  --foreground: #171717;        /* gray-1000 */
-  --card: #ffffff;
-  --card-foreground: #171717;
-  --popover: #ffffff;
-  --popover-foreground: #171717;
-  --primary: #171717;           /* solid near-black primary action */
-  --primary-foreground: #ffffff;
-  --secondary: #fafafa;         /* background-200 */
-  --secondary-foreground: #171717;
-  --muted: #f7f7f7;
-  --muted-foreground: #666666;  /* secondary text, AA on white */
-  --accent: #f2f2f2;            /* gray-100 hover surface */
-  --accent-foreground: #171717;
-  --destructive: #e5484d;
-  --destructive-foreground: #ffffff;
-  --border: #ebebeb;            /* gray-200 */
-  --input: #e6e6e6;             /* gray-300 */
-  --ring: #006bff;              /* blue-700 focus */
-  --chart-1: #006bff;
-  --chart-2: #28a948;
-  --chart-3: #ffae00;
-  --chart-4: #a000f8;
-  --chart-5: #f22782;
-  --sidebar: #fafafa;
-  --sidebar-foreground: #171717;
-  --sidebar-primary: #171717;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f2f2f2;
-  --sidebar-accent-foreground: #171717;
-  --sidebar-border: #ebebeb;
-  --sidebar-ring: #006bff;
-  --success: #28a948;           /* green-700 */
-  --warning: #ffae00;           /* amber-700 */
-  --easy: #28a948;
-  --medium: #d97706;
-  --hard: #e5484d;
-  --heat-0: #ebebeb;
-  --heat-1: #cae7ff;            /* blue-400 */
-  --heat-2: #94ccff;            /* blue-500 */
-  --heat-3: #48aeff;            /* blue-600 */
-  --heat-4: #006bff;            /* blue-700 */
+  /* Product domain-specific chart & difficulty tokens mapped to paper & ink */
+  --radius: 0.5rem;
+  --chart-1: var(--data);
+  --chart-2: var(--success);
+  --chart-3: var(--warning);
+  --chart-4: var(--f-violet);
+  --chart-5: var(--f-pink);
+  --easy: var(--success);
+  --medium: var(--warning);
+  --hard: var(--critical);
+  --heat-0: var(--sunken);
+  --heat-1: color-mix(in srgb, var(--data) 25%, var(--paper));
+  --heat-2: color-mix(in srgb, var(--data) 48%, var(--paper));
+  --heat-3: color-mix(in srgb, var(--data) 72%, var(--paper));
+  --heat-4: var(--data);
 }
 
 .dark {
-  /* Landing page tokens — dark mode */
+  /* Landing page tokens — dark mode (preserved for public marketing site, DESIGN.md §12) */
   --lp-page:        #06060a;
   --lp-card:        #0d0d12;
   --lp-card-raised: #0f0f16;
@@ -84,50 +55,6 @@
   --lp-ink-5:       rgba(255,255,255,0.15);
   --lp-header-bg:   rgba(6,6,10,0.88);
   --lp-hero-fade:   #06060a;
-
-  /* ── Geist design system — Dark theme ── */
-  --background: #0a0a0a;
-  --foreground: #ededed;
-  --card: #18181b;
-  --card-foreground: #ededed;
-  --popover: #18181b;
-  --popover-foreground: #ededed;
-  --primary: #ededed;           /* light primary action on dark */
-  --primary-foreground: #0a0a0a;
-  --secondary: #262629;
-  --secondary-foreground: #ededed;
-  --muted: #1d1d20;
-  --muted-foreground: #a1a1a1;
-  --accent: #262629;
-  --accent-foreground: #ededed;
-  --destructive: #ff6166;
-  --destructive-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.14);
-  --input: rgba(255, 255, 255, 0.18);
-  --ring: #3b82f6;              /* brighter blue focus on dark */
-  --chart-1: #3b82f6;
-  --chart-2: #4ce15e;
-  --chart-3: #ffc543;
-  --chart-4: #c979ff;
-  --chart-5: #f97ea7;
-  --sidebar: #131316;
-  --sidebar-foreground: #ededed;
-  --sidebar-primary: #ededed;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #262629;
-  --sidebar-accent-foreground: #ededed;
-  --sidebar-border: rgba(255, 255, 255, 0.14);
-  --sidebar-ring: #3b82f6;
-  --success: #4ce15e;
-  --warning: #ffc543;
-  --easy: #4ce15e;
-  --medium: #ffc543;
-  --hard: #ff6166;
-  --heat-0: #1f1f23;
-  --heat-1: #00305c;
-  --heat-2: #0059ec;
-  --heat-3: #48aeff;
-  --heat-4: #94ccff;
 }
 
 @theme inline {
@@ -135,40 +62,11 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-success: var(--success);
-  --color-warning: var(--warning);
   --color-easy: var(--easy);
   --color-medium: var(--medium);
   --color-hard: var(--hard);
@@ -177,19 +75,6 @@
   --color-heat-2: var(--heat-2);
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  /* Display face for marketing headlines (font-display utility). */
-  --font-display: var(--font-space-grotesk);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground antialiased;
-  }
 }
 
 @utility glass {

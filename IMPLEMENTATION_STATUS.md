@@ -11,7 +11,8 @@
 | **Phase 1** | Shared Core & Module Conventions | ✅ Completed | Created `src/core/{db,auth,cache,storage,observability,events}` barrels, `DomainEventBus` with `EventOutboxPort`, ESLint `@/modules/*/*` boundary rule, and unit tests. |
 | **Phase 2** | Pilot Vertical Modules (`execution` & `lms`) | ✅ Completed | Extracted `src/modules/execution/` and `src/modules/lms/` (with `client.ts` / server boundary), kept compatibility shims, split `src/core/cache` from `src/core/rate-limit`, added regression tests. |
 | **Phase 3** | Decouple Cross-Domain Workflows via Events | ✅ Completed | Upgraded `DomainEventBus` (idempotent `on()`, `eventId` dedup, retryable failure tracking), added `src/modules/events/` subscribers, refactored `/api/submissions` & `/api/challenges/submit`, added integration tests. |
-| **Phase 4** | Migrate Remaining Core Domains | 🟡 Checkpoint 1 Complete (Awaiting Approval for Checkpoint 2) | Completed: Step 4.1 `community` ✅, Step 4.2 `billing` ✅, Step 4.3 `problems` ✅. Pending approval: Step 4.4 `ai`, Step 4.5 `admin`, Step 4.6 `identity`. |
+| **Phase 4** | Migrate Remaining Core Domains | 🟡 Checkpoint 1 Complete | Completed: Step 4.1 `community` ✅, Step 4.2 `billing` ✅, Step 4.3 `problems` ✅. Checkpoint 2 (`ai`, `admin`, `identity`) paused while Stage 4 Design System was prioritized. |
+| **Stage 4** | Design System (`DESIGN.md` "Paper & Ink") | 🟡 Verified (Awaiting Commit/Stage 5 Approval) | Added `tokens.css`, `theme.css`, `Instrument_Serif`, `check-design.mjs`, aligned `src/components/ui/*` primitives, added `design-system.test.tsx`. |
 | **Phase 5** | Frontend Feature Alignment & Verification | ⬜ Pending | Align `src/features/*` and run full Jest + Playwright + build verification. |
 
 ## Verification Log
