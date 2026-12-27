@@ -2,15 +2,17 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { RefreshCw } from "@/components/icons";
 import { format } from "date-fns";
-import { ArrowRight, Code2, Flame, GraduationCap, Sparkles } from "@/components/icons";
+import { ArrowRight, Code2, Flame, GraduationCap, RefreshCw, Sparkles } from "@/components/icons";
 import { getSession } from "@/lib/session";
 import { getDashboardData } from "@/services/stats";
 import { getDailyChallenge } from "@/services/contests";
 import { StatsOverview } from "@/features/dashboard/stats-overview";
 import { DifficultyBadge } from "@/components/shared/difficulty-badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { PageHeader } from "@/components/ui/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 import { XP_DAILY_CHALLENGE_BONUS } from "@/lib/constants";
 import { lmsEnabled } from "@/lib/lms/flag";
 
@@ -24,37 +26,38 @@ export default async function DashboardPage() {
   const firstName = (session.user.name ?? "there").split(" ")[0];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-[1120px] px-4 py-6 sm:px-6 sm:py-8">
       {/* greeting — renders immediately from JWT, no DB needed */}
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
-        <div>
-          <h1 className="font-display text-[clamp(26px,3vw,32px)] leading-[1.1] font-semibold tracking-[-0.022em] text-ink">
+      <PageHeader
+        eyebrow={format(new Date(), "EEEE, d MMMM yyyy")}
+        title={
+          <>
             Welcome back, <span className="text-accent">{firstName}</span>
-          </h1>
-          <p className="mt-1.5 text-[13.5px] text-ink-3">
-            {format(new Date(), "EEEE, MMMM d")} — keep the streak alive.
-          </p>
-        </div>
-        <div className="flex gap-2">
-          {lmsEnabled() && (
+          </>
+        }
+        description="Keep the streak alive."
+        actions={
+          <>
+            {lmsEnabled() && (
+              <Button asChild variant="outline" size="sm">
+                <Link href="/learn">
+                  <GraduationCap className="size-4" /> Go learn
+                </Link>
+              </Button>
+            )}
             <Button asChild variant="outline" size="sm">
-              <Link href="/learn">
-                <GraduationCap className="size-4 text-primary" /> Go learn
+              <Link href="/generate">
+                <Sparkles className="size-4" /> Generate
               </Link>
             </Button>
-          )}
-          <Button asChild variant="outline" size="sm">
-            <Link href="/generate">
-              <Sparkles className="size-4 text-primary" /> Generate
-            </Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href="/problems">
-              <Code2 className="size-4" /> Solve problems
-            </Link>
-          </Button>
-        </div>
-      </div>
+            <Button asChild size="sm">
+              <Link href="/problems">
+                <Code2 className="size-4" /> Solve problems
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {/* heavy data streams in — page shell is already visible */}
       <Suspense fallback={<DashboardDataSkeleton />}>
@@ -79,11 +82,20 @@ async function DashboardData({ userId }: { userId: string }) {
   // the page shell has already been flushed — show a recoverable error instead
   if (!data) {
     return (
-      <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
-        <RefreshCw className="size-8 text-muted-foreground/40" />
-        <p className="text-sm text-muted-foreground">Failed to load dashboard data.</p>
-        <a href="/dashboard" className="text-sm text-primary hover:underline">Refresh</a>
-      </div>
+      <EmptyState
+        className="rounded-card bg-raised py-16 shadow-[inset_0_0_0_1px_var(--line)]"
+        title={
+          <span className="flex flex-col items-center gap-2">
+            <RefreshCw className="size-6 text-ink-4" />
+            <span>Failed to load dashboard data.</span>
+          </span>
+        }
+        action={
+          <Button asChild variant="outline" size="sm">
+            <a href="/dashboard">Refresh</a>
+          </Button>
+        }
+      />
     );
   }
 
@@ -114,17 +126,14 @@ async function DashboardData({ userId }: { userId: string }) {
 
 function DashboardDataSkeleton() {
   return (
-    <div className="animate-pulse space-y-5">
-      {/* daily challenge placeholder */}
-      <div className="h-16 rounded-card bg-sunken" />
-      {/* stats cards */}
+    <div className="space-y-5">
+      <Skeleton className="h-16 rounded-card" />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[...Array(4)].map((_, i) => <div key={i} className="h-24 rounded-card bg-sunken" />)}
+        {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 rounded-card" />)}
       </div>
-      {/* heatmap + submissions */}
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="h-52 rounded-card bg-sunken" />
-        <div className="h-52 rounded-card bg-sunken" />
+        <Skeleton className="h-52 rounded-card" />
+        <Skeleton className="h-52 rounded-card" />
       </div>
     </div>
   );

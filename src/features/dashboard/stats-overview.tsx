@@ -14,8 +14,10 @@ import {
   Zap,
 } from "@/components/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type Tint } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Progress } from "@/components/ui/progress";
 import {
   Tooltip,
   TooltipContent,
@@ -25,10 +27,10 @@ import { cn } from "@/lib/utils";
 import type { DashboardData } from "@/services/stats";
 import { ActivityHeatmap } from "./heatmap";
 
-const TIER_STYLES: Record<string, string> = {
-  bronze: "at-amber tint",
-  silver: "at-slate tint",
-  gold: "at-amber tint",
+const TIER_TINTS: Record<string, Tint> = {
+  bronze: "amber",
+  silver: "slate",
+  gold: "amber",
 };
 
 /** Small SVG progress ring showing level completion */
@@ -86,36 +88,35 @@ export function StatsOverview({
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* ── identity + level ─────────────────────────────────────── */}
-      <Card className="overflow-hidden py-0">
-        <div className="h-1.5 w-full bg-data" />
+      <Card className="py-0">
         <CardContent className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:p-6">
           <div className="flex min-w-0 flex-1 items-center gap-4">
-            <Avatar className="size-14 shrink-0 border-2 border-primary/40 sm:size-16">
+            <Avatar className="size-14 shrink-0 border border-line-2 sm:size-16">
               <AvatarImage src={data.image ?? undefined} alt={data.name} />
-              <AvatarFallback className="bg-primary/10 text-lg font-bold text-primary">
+              <AvatarFallback className="bg-side text-lg font-semibold text-ink">
                 {initials}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+              <h2 className="truncate font-display text-[17px] font-semibold tracking-[-0.015em] text-ink sm:text-[19px]">
                 {data.name}
-              </h1>
-              <p className="truncate text-sm text-muted-foreground">
+              </h2>
+              <p className="truncate font-mono text-[13px] text-ink-3">
                 @{data.username}
               </p>
               {data.bio && (
-                <p className="mt-1 line-clamp-1 text-sm text-foreground/80">
+                <p className="mt-1 line-clamp-1 text-[13.5px] text-ink-2">
                   {data.bio}
                 </p>
               )}
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-3">
                 {data.location && (
                   <span className="flex items-center gap-1">
                     <MapPin className="size-3" /> {data.location}
                   </span>
                 )}
                 {data.website && (
-                  <a href={data.website} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-primary">
+                  <a href={data.website} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-ink">
                     <Globe className="size-3" /> Website
                   </a>
                 )}
@@ -124,17 +125,17 @@ export function StatsOverview({
             </div>
           </div>
 
-          <div className="flex items-center gap-4 border-t pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <div className="flex items-center gap-4 border-t border-line pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
             <LevelRing level={data.level} percent={levelPercent} />
             <div className="space-y-1">
-              <p className="text-sm font-semibold">
+              <p className="font-mono text-[13.5px] font-medium tabular-nums text-ink">
                 {data.xpIntoLevel}
-                <span className="text-muted-foreground"> / {data.xpForNextLevel} XP</span>
+                <span className="text-ink-3"> / {data.xpForNextLevel} XP</span>
               </p>
-              <p className="text-xs text-muted-foreground">to level {data.level + 1}</p>
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
+              <p className="text-[12px] text-ink-3">to level {data.level + 1}</p>
+              <Badge tint="slate" className="font-mono tabular-nums">
                 <Trophy className="size-3" /> Rank #{data.rank}
-              </span>
+              </Badge>
             </div>
           </div>
         </CardContent>
@@ -144,28 +145,28 @@ export function StatsOverview({
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 sm:gap-4">
         <StatCard
           icon={CheckCircle2}
-          tone="text-easy bg-easy/10"
+          tone="text-success bg-side"
           label="Solved"
           value={String(data.solved.total)}
           sub={`${solvedPercent}% of ${data.totalQuestions.total}`}
         />
         <StatCard
           icon={Target}
-          tone="text-primary bg-primary/10"
+          tone="text-data bg-side"
           label="Success rate"
           value={data.successRate !== null ? `${data.successRate}%` : "—"}
           sub={`${data.attempted} attempted`}
         />
         <StatCard
           icon={Flame}
-          tone="text-warning bg-warning/10"
+          tone="text-warning bg-side"
           label="Streak"
           value={`${data.streak.current}d`}
           sub={`best ${data.streak.longest}d`}
         />
         <StatCard
           icon={Paintbrush}
-          tone="text-medium bg-medium/10"
+          tone="text-ink-2 bg-side"
           label="Frontend"
           value={String(data.frontendCompleted)}
           sub="challenges done"
@@ -176,10 +177,10 @@ export function StatsOverview({
       <Card className="py-0">
         <CardContent className="p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Medal className="size-4 text-primary" /> Difficulty breakdown
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+              <Medal className="size-4 text-ink-3" /> Difficulty breakdown
             </h2>
-            <span className="text-xs text-muted-foreground">
+            <span className="font-mono text-[12.5px] tabular-nums text-ink-3">
               {data.solved.total}/{data.totalQuestions.total} solved
             </span>
           </div>
@@ -189,16 +190,16 @@ export function StatsOverview({
               return (
                 <div key={segment.label}>
                   <div className="mb-1.5 flex items-baseline justify-between">
-                    <span className={cn("text-xs font-semibold", segment.text)}>
+                    <span className={cn("text-[12.5px] font-medium", segment.text)}>
                       {segment.label}
                     </span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="font-mono text-[12.5px] tabular-nums text-ink-3">
                       {segment.solved}/{segment.total}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-muted">
+                  <div className="h-1.5 overflow-hidden rounded-pill bg-sunken">
                     <div
-                      className={cn("h-full rounded-full transition-all", segment.bar)}
+                      className={cn("h-full rounded-pill transition-all", segment.bar)}
                       style={{ width: `${percent}%` }}
                     />
                   </div>
@@ -213,36 +214,34 @@ export function StatsOverview({
       <Card className="py-0">
         <CardContent className="p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <TrendingUp className="size-4 text-primary" /> Activity
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+              <TrendingUp className="size-4 text-ink-3" /> Activity
             </h2>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1">
+            <div className="flex items-center gap-3 text-[12.5px] text-ink-3">
+              <span className="flex items-center gap-1 font-mono tabular-nums">
                 <Flame className="size-3.5 text-warning" /> {data.streak.current}-day streak
               </span>
-              <span className="flex items-center gap-1">
-                <Zap className="size-3.5 text-primary" /> {data.xp} XP total
+              <span className="flex items-center gap-1 font-mono tabular-nums">
+                <Zap className="size-3.5 text-data" /> {data.xp} XP total
               </span>
             </div>
           </div>
           <ActivityHeatmap days={data.heatmap} />
           {data.progress.length > 0 && (
-            <div className="mt-5 grid gap-3 border-t pt-4 sm:grid-cols-2">
+            <div className="mt-5 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">
               {data.progress.map((entry) => (
                 <Link
                   key={entry.track}
                   href={`/roadmaps/${entry.track}`}
                   className="group"
                 >
-                  <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="font-medium capitalize group-hover:text-primary">
+                  <div className="mb-1.5 flex items-center justify-between text-[12.5px]">
+                    <span className="font-medium capitalize text-ink group-hover:text-accent">
                       {entry.track === "dsa" ? "DSA Roadmap" : "Frontend Roadmap"}
                     </span>
-                    <span className="text-muted-foreground">{entry.percent}%</span>
+                    <span className="font-mono tabular-nums text-ink-3">{entry.percent}%</span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-primary" style={{ width: `${entry.percent}%` }} />
-                  </div>
+                  <Progress value={entry.percent} />
                 </Link>
               ))}
             </div>
@@ -254,29 +253,27 @@ export function StatsOverview({
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="py-0">
           <CardContent className="p-5 sm:p-6">
-            <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
-              <Award className="size-4 text-primary" /> Badges
-              <span className="ml-auto text-xs font-normal text-muted-foreground">
+            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-ink">
+              <Award className="size-4 text-ink-3" /> Badges
+              <span className="ml-auto font-mono text-[12.5px] font-normal tabular-nums text-ink-3">
                 {data.badges.length} earned
               </span>
             </h2>
             {data.badges.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                No badges yet — solve problems to earn them!
-              </p>
+              <EmptyState title="No badges yet — solve problems to earn them." className="py-8" />
             ) : (
               <div className="flex flex-wrap gap-2">
                 {data.badges.map((badge) => (
                   <Tooltip key={badge.key}>
                     <TooltipTrigger asChild>
-                      <span
-                        className={cn(
-                          "inline-flex cursor-default items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold",
-                          TIER_STYLES[badge.tier] ?? TIER_STYLES.bronze,
-                        )}
-                      >
-                        <Award className="size-3.5" />
-                        {badge.name}
+                      <span>
+                        <Badge
+                          tint={TIER_TINTS[badge.tier] ?? "amber"}
+                          className="cursor-default px-2.5 py-1 text-[12px]"
+                        >
+                          <Award className="size-3.5" />
+                          {badge.name}
+                        </Badge>
                       </span>
                     </TooltipTrigger>
                     <TooltipContent className="text-xs">
@@ -291,28 +288,29 @@ export function StatsOverview({
 
         <Card className="py-0">
           <CardContent className="p-5 sm:p-6">
-            <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold">
-              <Zap className="size-4 text-primary" /> Recent submissions
+            <h2 className="mb-4 flex items-center gap-2 text-[15px] font-semibold text-ink">
+              <Zap className="size-4 text-ink-3" /> Recent submissions
             </h2>
             {data.recentSubmissions.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                {isOwner ? "No submissions yet. Start solving!" : "No submissions yet."}
-              </p>
+              <EmptyState
+                title={isOwner ? "No submissions yet. Start solving." : "No submissions yet."}
+                className="py-8"
+              />
             ) : (
               <ul className="-mx-2 space-y-0.5">
                 {data.recentSubmissions.map((submission) => (
                   <li key={submission.id}>
                     <Link
                       href={`/problems/${submission.slug}`}
-                      className="flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-accent/50"
+                      className="flex items-center gap-2.5 rounded-tab px-2 py-2 text-[13.5px] transition-colors hover:bg-hover"
                     >
                       <span
                         className={cn(
                           "size-2 shrink-0 rounded-full",
-                          submission.status === "Accepted" ? "bg-easy" : "bg-hard",
+                          submission.status === "Accepted" ? "bg-success" : "bg-critical",
                         )}
                       />
-                      <span className="min-w-0 flex-1 truncate font-medium">
+                      <span className="min-w-0 flex-1 truncate font-medium text-ink">
                         {submission.title}
                       </span>
                       {submission.language && (
@@ -320,7 +318,7 @@ export function StatsOverview({
                           {submission.language}
                         </Badge>
                       )}
-                      <span className="shrink-0 text-xs text-muted-foreground">
+                      <span className="shrink-0 font-mono text-[12px] tabular-nums text-ink-3">
                         {formatDistanceToNow(new Date(submission.createdAt), { addSuffix: true })}
                       </span>
                     </Link>
@@ -351,11 +349,11 @@ function StatCard({
   return (
     <Card className="py-0 transition-colors duration-[140ms] hover:bg-hover">
       <CardContent className="p-4 sm:p-5">
-        <div className={cn("mb-3 flex size-9 items-center justify-center rounded-lg", tone)}>
+        <div className={cn("mb-3 flex size-9 items-center justify-center rounded-tile shadow-[inset_0_0_0_1px_var(--line)]", tone)}>
           <Icon className="size-4.5" />
         </div>
-        <p className="text-2xl font-bold tracking-tight tabular-nums">{value}</p>
-        <p className="mt-0.5 text-xs font-medium text-muted-foreground">
+        <p className="font-display text-[26px] leading-none font-semibold tracking-[-0.02em] tabular-nums text-ink">{value}</p>
+        <p className="mt-1.5 text-[12.5px] font-medium text-ink-3">
           {label} <span className="font-normal">· {sub}</span>
         </p>
       </CardContent>
