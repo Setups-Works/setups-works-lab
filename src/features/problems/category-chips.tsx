@@ -40,12 +40,13 @@ export function CategoryChips() {
   return (
     <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
       <button
+        type="button"
         onClick={() => select(null)}
         className={cn(
-          "flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+          "flex shrink-0 items-center gap-1.5 rounded-pill border px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-[140ms]",
           !active
-            ? "border-primary bg-primary text-primary-foreground"
-            : "text-muted-foreground hover:border-primary/50 hover:text-foreground",
+            ? "border-ink bg-ink text-paper"
+            : "border-line-2 bg-raised text-ink-2 hover:bg-hover hover:text-ink",
         )}
       >
         <LayoutGrid className="size-3.5" />
@@ -54,23 +55,24 @@ export function CategoryChips() {
       {categories.map((entry) => (
         <button
           key={entry.category}
+          type="button"
           onClick={() =>
             select(active === entry.category ? null : entry.category)
           }
           className={cn(
-            "shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+            "shrink-0 rounded-pill border px-3 py-1.5 text-[12.5px] font-medium transition-colors duration-[140ms]",
             active === entry.category
-              ? "border-primary bg-primary text-primary-foreground"
-              : "text-muted-foreground hover:border-primary/50 hover:text-foreground",
+              ? "border-ink bg-ink text-paper"
+              : "border-line-2 bg-raised text-ink-2 hover:bg-hover hover:text-ink",
           )}
         >
           {entry.category}
           <span
             className={cn(
-              "ml-1.5",
+              "ml-1.5 font-mono tabular-nums",
               active === entry.category
-                ? "text-primary-foreground/80"
-                : "text-muted-foreground/60",
+                ? "text-paper/80"
+                : "text-ink-3",
             )}
           >
             {entry.count}
