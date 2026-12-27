@@ -4,10 +4,12 @@ import {
   signInAction as _signInAction,
   signUpAction as _signUpAction,
   signOutAction as _signOutAction,
-  type AuthActionResult,
 } from "@/modules/identity/server/auth-actions";
 
-export type { AuthActionResult };
+export interface AuthActionResult {
+  ok: boolean;
+  error?: string;
+}
 
 export async function signInAction(email: string, password: string): Promise<AuthActionResult> {
   return _signInAction(email, password);

@@ -31,10 +31,11 @@ const brandSerif = Instrument_Serif({
   weight: "400",
 });
 // Display face for marketing headlines (DESIGN.md §12).
+// Omit explicit `weight` array so Google Fonts serves the variable font without
+// multi-weight `&` query params that trigger a Next.js 15.5 Turbopack bug.
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
 });
 
 export const viewport: Viewport = {
