@@ -125,7 +125,7 @@ export function ContestsManager() {
                     {contest.title}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px] capitalize">
+                    <Badge variant="outline" className="text-[11px] capitalize">
                       {contest.type}
                     </Badge>
                   </TableCell>
@@ -321,7 +321,7 @@ function CreateContestDialog({ onDone }: { onDone: () => void }) {
                           <span className="min-w-0 flex-1 truncate">
                             {question.title}
                           </span>
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-[11px]">
                             {question.difficulty}
                           </Badge>
                           {checked && (

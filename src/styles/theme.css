@@ -1,0 +1,118 @@
+/*
+ * Tailwind v4 mapping of the tokens in tokens.css, plus shadcn variable names (DESIGN.md Appendix A).
+ * Imported after `@import "tailwindcss"` in src/app/globals.css.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-side: var(--side);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-line-3: var(--line-3);
+  --color-hover: var(--hover);
+  --color-press: var(--press);
+  --color-coral: var(--coral);
+  --color-critical: var(--critical);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-data: var(--data);
+  --color-accent: var(--accent-color);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-line: var(--accent-line);
+
+  /* shadcn names -> paper & ink tokens (preserves compatibility with existing components) */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--raised);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--raised);
+  --color-popover-foreground: var(--ink);
+  --color-muted: var(--side);
+  --color-muted-foreground: var(--ink-3);
+  --color-secondary: var(--side);
+  --color-secondary-foreground: var(--ink);
+  --color-accent-foreground: var(--ink);
+  --color-border: var(--line-2);
+  --color-input: var(--line-2);
+  --color-ring: var(--data);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--paper);
+  --color-destructive: var(--critical);
+  --color-destructive-foreground: var(--paper);
+  --color-sidebar: var(--side);
+  --color-sidebar-foreground: var(--ink);
+  --color-sidebar-primary: var(--ink);
+  --color-sidebar-primary-foreground: var(--paper);
+  --color-sidebar-accent: var(--hover);
+  --color-sidebar-accent-foreground: var(--ink);
+  --color-sidebar-border: var(--line);
+  --color-sidebar-ring: var(--data);
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-geist-sans), system-ui, sans-serif;
+  --font-brand: var(--font-brand-serif), Georgia, serif;
+
+  --radius-xs: 4px;
+  --radius-tab: 6px;
+  --radius-ctl: 8px;
+  --radius-tile: 10px;
+  --radius-card: 12px;
+  --radius-dlg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-pop: var(--shadow-pop);
+  --shadow-hair: var(--shadow-hair);
+  --ease-sw: var(--ease);
+  --ease-sw-out: var(--ease-out);
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  body {
+    font-family: var(--font-sans); /* design-ok: theme base font */
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+  input,
+  textarea,
+  button,
+  select {
+    font: inherit;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--data) 22%, transparent);
+  }
+}
+
+@keyframes sw-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sw-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sw-slide-in-right { from { transform: translateX(32px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes sw-slide-out-right { from { transform: translateX(0); opacity: 1; } to { transform: translateX(32px); opacity: 0; } }
+.sw-overlay[data-state="open"] { animation: sw-fade-in 180ms var(--ease-out) both; }
+.sw-overlay[data-state="closed"] { animation: sw-fade-out 140ms var(--ease) both; }
+.sw-sheet[data-state="open"] { animation: sw-slide-in-right 240ms var(--ease-out) both; }
+.sw-sheet[data-state="closed"] { animation: sw-slide-out-right 160ms var(--ease) both; }
+@media (prefers-reduced-motion: reduce) {
+  .sw-overlay, .sw-sheet { animation: none !important; }
+}

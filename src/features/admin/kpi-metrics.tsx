@@ -125,7 +125,7 @@ function Group({ icon, title, children }: { icon: ReactNode; title: string; chil
     <Card>
       <CardContent className="p-4">
         <div className="mb-3 flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-md bg-[#006bff]/10 text-[#006bff]">
+          <span className="flex size-7 items-center justify-center rounded-md bg-ink/10 text-accent">
             {icon}
           </span>
           <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
@@ -168,7 +168,7 @@ function Triple({ label, parts }: { label: string; parts: [string, string][] }) 
         {parts.map(([k, v]) => (
           <div key={k} className="rounded-md border bg-muted/30 px-2 py-1.5 text-center">
             <p className="text-sm font-semibold tabular-nums leading-none">{v}</p>
-            <p className="mt-1 text-[10px] uppercase tracking-wide text-muted-foreground">{k}</p>
+            <p className="mt-1 text-[11px] uppercase tracking-wide text-muted-foreground">{k}</p>
           </div>
         ))}
       </div>

@@ -11,8 +11,8 @@ import { LEARN_MOBILE_NAV_ITEMS, MOBILE_NAV_ITEMS, MOBILE_MORE_ITEMS, isLearnPat
 
 export function AppSidebar() {
   return (
-    <aside className="sticky top-0 hidden h-svh w-56 shrink-0 flex-col border-r bg-sidebar md:flex">
-      <div className="flex h-14 items-center border-b px-4">
+    <aside className="sticky top-0 hidden h-svh w-[264px] shrink-0 flex-col border-r border-line bg-side md:flex">
+      <div className="flex h-12 items-center border-b border-line px-4">
         <Logo href="/dashboard" />
       </div>
       <SidebarNav />
@@ -40,13 +40,13 @@ export function MobileBottomNav() {
 
   const tabClass = (active: boolean) =>
     cn(
-      "flex flex-1 flex-col items-center gap-0.5 py-2 text-[10px] font-medium",
-      active ? "text-primary" : "text-muted-foreground",
+      "flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium",
+      active ? "text-ink" : "text-ink-3",
     );
   const pillClass = (active: boolean) =>
     cn(
-      "flex h-6 w-12 items-center justify-center rounded-full transition-colors",
-      active && "bg-primary/10",
+      "flex h-6 w-12 items-center justify-center rounded-pill transition-colors",
+      active && "bg-hover",
     );
 
   return (
@@ -57,21 +57,21 @@ export function MobileBottomNav() {
           type="button"
           aria-label="Close menu"
           onClick={() => setMoreOpen(false)}
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          className="fixed inset-0 z-40 bg-ink/30 md:hidden"
         />
       )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t bg-background pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-50 flex items-stretch justify-around border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
         {/* More sheet — anchored just above the bar, regardless of bar height */}
         <div
           className={cn(
-            "absolute inset-x-3 bottom-full z-50 mb-2 overflow-hidden rounded-2xl border bg-popover shadow-lg transition duration-200",
+            "absolute inset-x-3 bottom-full z-50 mb-2 overflow-hidden rounded-card border border-line bg-raised shadow-pop transition duration-200",
             moreOpen
               ? "pointer-events-auto translate-y-0 opacity-100"
               : "pointer-events-none translate-y-2 opacity-0",
           )}
         >
-          <p className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+          <p className="px-4 pb-1 pt-3 text-[11px] font-medium uppercase tracking-wider text-ink-4">
             More
           </p>
           <div className="grid grid-cols-2 gap-1 p-2 pt-1">
@@ -83,10 +83,10 @@ export function MobileBottomNav() {
                   href={item.href}
                   onClick={() => setMoreOpen(false)}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-xl px-3 py-3 text-sm transition-colors",
+                    "flex items-center gap-2.5 rounded-tab px-3 py-3 text-[13.5px] transition-colors",
                     active
-                      ? "bg-accent font-medium text-accent-foreground"
-                      : "text-muted-foreground hover:bg-accent/60",
+                      ? "bg-hover font-medium text-ink"
+                      : "text-ink-2 hover:bg-hover hover:text-ink",
                   )}
                 >
                   <item.icon className="size-4.5" />

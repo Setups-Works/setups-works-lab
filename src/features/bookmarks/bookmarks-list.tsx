@@ -117,7 +117,7 @@ export function BookmarksList() {
                       </Button>
                     </div>
                   </div>
-                  <p className="mt-2 text-[10px] text-muted-foreground">
+                  <p className="mt-2 text-[11px] text-muted-foreground">
                     {new Date(b.createdAt).toLocaleDateString()}
                   </p>
                 </CardContent>

@@ -67,7 +67,7 @@ function UptimeBars({ days, uptime }: { days: DayBar[]; uptime: number | null })
           />
         ))}
       </div>
-      <div className="mt-1 flex items-center justify-between text-[10px] text-muted-foreground">
+      <div className="mt-1 flex items-center justify-between text-[11px] text-ink-3">
         <span>{first}</span>
         <span className="font-medium">
           {uptime === null ? "No data yet" : `${uptime}% uptime`}
@@ -153,7 +153,7 @@ export function StatusView() {
                     <p className="flex items-center gap-2 text-sm font-medium">
                       {f.label}
                       {f.minPlan !== "free" && (
-                        <Badge variant="secondary" className="h-4 px-1.5 text-[10px] uppercase">{f.minPlan}</Badge>
+                        <Badge variant="secondary" className="h-4 px-1.5 text-[11px] uppercase">{f.minPlan}</Badge>
                       )}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">{f.description}</p>

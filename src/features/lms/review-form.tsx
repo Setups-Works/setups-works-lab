@@ -44,7 +44,7 @@ export function ReviewForm({ courseId, initial }: { courseId: string; initial: {
             onClick={() => setRating(n)}
             className="rounded p-0.5 focus-visible:outline-2"
           >
-            <Star className={cn("size-6 transition-colors", n <= rating ? "text-amber-500" : "text-muted-foreground/30 hover:text-amber-500/60")} />
+            <Star className={cn("size-6 transition-colors", n <= rating ? "text-warning" : "text-muted-foreground/30 hover:text-warning/60")} />
           </button>
         ))}
       </div>

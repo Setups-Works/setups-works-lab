@@ -256,7 +256,7 @@ function ContestLeaderboard({ slug, live }: { slug: string; live: boolean }) {
           </span>
           <Avatar className="size-7">
             <AvatarImage src={entry.image ?? undefined} alt={entry.name} />
-            <AvatarFallback className="text-[10px]">
+            <AvatarFallback className="text-[11px]">
               {entry.name.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>

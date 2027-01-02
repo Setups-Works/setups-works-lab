@@ -56,10 +56,10 @@ interface Discussion {
 }
 
 const KIND_STYLES: Record<string, { label: string; cls: string }> = {
-  discussion: { label: "Discussion", cls: "bg-blue-500/10 text-blue-500 border-blue-500/20" },
+  discussion: { label: "Discussion", cls: "at-blue tint" },
   solution: { label: "Solution", cls: "bg-primary/10 text-primary border-primary/20" },
-  question: { label: "Question", cls: "bg-purple-500/10 text-purple-500 border-purple-500/20" },
-  editorial: { label: "Editorial", cls: "bg-green-500/10 text-green-600 border-green-500/20" },
+  question: { label: "Question", cls: "at-violet tint" },
+  editorial: { label: "Editorial", cls: "at-green tint" },
 };
 
 function shareThread(title: string) {
@@ -492,7 +492,7 @@ function ReplyCard({
       <Link href={`/profile/${reply.author.username}`} className="shrink-0">
         <Avatar className={cn("hover:ring-2 hover:ring-primary transition-all", isNested ? "size-6" : "size-7")}>
           <AvatarImage src={reply.author.image} />
-          <AvatarFallback className="text-[10px]">{reply.author.name[0]}</AvatarFallback>
+          <AvatarFallback className="text-[11px]">{reply.author.name[0]}</AvatarFallback>
         </Avatar>
       </Link>
       <div className="flex-1 rounded-xl border bg-muted/30 px-4 py-3">

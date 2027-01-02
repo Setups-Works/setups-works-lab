@@ -14,15 +14,17 @@ import {
 } from "@/components/icons";
 import { DifficultyBadge } from "@/components/shared/difficulty-badge";
 import { Badge } from "@/components/ui/badge";
+import { Callout } from "@/components/ui/callout";
+import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { QuestionListItem, QuestionListResult } from "@/services/questions";
 
 const STATUS_ICONS = {
-  solved: <CheckCircle2 className="size-4 shrink-0 text-easy" />,
-  attempted: <CircleDot className="size-4 shrink-0 text-medium" />,
-  todo: <Circle className="size-4 shrink-0 text-muted-foreground/30" />,
+  solved: <CheckCircle2 className="size-4 shrink-0 text-success" />,
+  attempted: <CircleDot className="size-4 shrink-0 text-warning" />,
+  todo: <Circle className="size-4 shrink-0 text-ink-4" />,
 } as const;
 
 interface Props {
@@ -134,7 +136,7 @@ export function ProblemsList({ signedIn }: Props) {
     return (
       <div className="space-y-1.5">
         {Array.from({ length: 10 }).map((_, i) => (
-          <Skeleton key={i} className="h-14 w-full rounded-lg" />
+          <Skeleton key={i} className="h-12 w-full" />
         ))}
       </div>
     );
@@ -142,9 +144,9 @@ export function ProblemsList({ signedIn }: Props) {
 
   if (isError) {
     return (
-      <p className="py-12 text-center text-sm text-muted-foreground">
-        Failed to load problems. Please try again.
-      </p>
+      <Callout tone="critical" title="Failed to load problems">
+        Please try again.
+      </Callout>
     );
   }
 
@@ -153,105 +155,102 @@ export function ProblemsList({ signedIn }: Props) {
 
   if (items.length === 0) {
     return (
-      <div className="py-16 text-center">
-        <p className="text-sm text-muted-foreground">No problems match these filters.</p>
-      </div>
+      <EmptyState
+        title="No problems match these filters."
+        className="rounded-tile bg-raised py-16 shadow-[inset_0_0_0_1px_var(--line)]"
+      />
     );
   }
 
   return (
     <div>
-      <p className="mb-2 text-xs text-muted-foreground">{total} problems</p>
+      <p className="mb-2 font-mono text-[12px] tabular-nums text-ink-3">{total} problems</p>
 
-      {/* table header */}
-      <div className="mb-1 grid grid-cols-[28px_1fr_auto_auto_auto] items-center gap-3 px-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:grid-cols-[28px_1fr_120px_80px_80px_36px]">
-        <span />
-        <span>Title</span>
-        <span className="hidden sm:block">Category</span>
-        <span className="hidden text-right sm:block">Acceptance</span>
-        <span>Difficulty</span>
-        {signedIn && <span />}
-      </div>
+      <div className="overflow-hidden rounded-tile shadow-[inset_0_0_0_1px_var(--line)]">
+        {/* table header */}
+        <div className="grid grid-cols-[28px_1fr_auto_auto_auto] items-center gap-3 border-b border-line bg-side px-4 py-2 text-[12.5px] font-medium text-ink-3 sm:grid-cols-[28px_1fr_140px_90px_90px_36px]">
+          <span />
+          <span>Title</span>
+          <span className="hidden sm:block">Category</span>
+          <span className="hidden text-right sm:block">Acceptance</span>
+          <span>Difficulty</span>
+          {signedIn && <span />}
+        </div>
 
-      <div className="overflow-hidden rounded-xl border">
-        {items.map((item, index) => {
-          const isSaved = bookmarked.has(item.id);
-          const isToggling = togglingId === item.id;
-          return (
-            <div
-              key={item.id}
-              className={cn(
-                "group grid grid-cols-[28px_1fr_auto_auto_auto] items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40 sm:grid-cols-[28px_1fr_120px_80px_80px_36px]",
-                index % 2 === 1 && "bg-muted/20",
-              )}
-            >
-              {/* status */}
-              <span className="flex justify-center">{STATUS_ICONS[item.status]}</span>
+        <div className="divide-y divide-line bg-raised">
+          {items.map((item) => {
+            const isSaved = bookmarked.has(item.id);
+            const isToggling = togglingId === item.id;
+            return (
+              <div
+                key={item.id}
+                className="group grid min-h-11 grid-cols-[28px_1fr_auto_auto_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-hover sm:grid-cols-[28px_1fr_140px_90px_90px_36px]"
+              >
+                {/* status */}
+                <span className="flex justify-center">{STATUS_ICONS[item.status]}</span>
 
-              {/* title + companies */}
-              <Link href={`/problems/${item.slug}`} className="min-w-0">
-                <p className="truncate text-sm font-medium hover:text-primary">
-                  {item.title}
-                </p>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1">
-                  <span className="text-[11px] text-muted-foreground sm:hidden">
-                    {item.category}
-                  </span>
-                  {item.companies.slice(0, 2).map((company) => (
-                    <Badge
-                      key={company}
-                      variant="secondary"
-                      className="px-1.5 py-0 text-[10px]"
-                    >
-                      {company}
-                    </Badge>
-                  ))}
-                </div>
-              </Link>
+                {/* title + companies */}
+                <Link href={`/problems/${item.slug}`} className="min-w-0">
+                  <p className="truncate text-[14px] font-medium text-ink hover:text-accent">
+                    {item.title}
+                  </p>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                    <span className="text-[11px] text-ink-3 sm:hidden">
+                      {item.category}
+                    </span>
+                    {item.companies.slice(0, 2).map((company) => (
+                      <Badge key={company} tint="slate">
+                        {company}
+                      </Badge>
+                    ))}
+                  </div>
+                </Link>
 
-              {/* category (desktop) */}
-              <span className="hidden truncate text-xs text-muted-foreground sm:block">
-                {item.category}
-              </span>
+                {/* category (desktop) */}
+                <span className="hidden truncate text-[13px] text-ink-3 sm:block">
+                  {item.category}
+                </span>
 
-              {/* acceptance (desktop) */}
-              <span className="hidden text-right text-xs text-muted-foreground sm:block">
-                {item.acceptanceRate !== null ? `${item.acceptanceRate}%` : "—"}
-              </span>
+                {/* acceptance (desktop) */}
+                <span className="hidden text-right font-mono text-[13px] tabular-nums text-ink-3 sm:block">
+                  {item.acceptanceRate !== null ? `${item.acceptanceRate}%` : "—"}
+                </span>
 
-              {/* difficulty */}
-              <DifficultyBadge difficulty={item.difficulty} />
+                {/* difficulty */}
+                <DifficultyBadge difficulty={item.difficulty} />
 
-              {/* bookmark */}
-              {signedIn && (
-                <button
-                  onClick={(e) => toggleBookmark(e, item)}
-                  disabled={isToggling}
-                  aria-label={isSaved ? "Remove bookmark" : "Bookmark problem"}
-                  className={cn(
-                    "flex size-7 items-center justify-center rounded-md transition-colors",
-                    isSaved
-                      ? "text-primary hover:text-primary/70"
-                      : "text-muted-foreground/30 opacity-0 group-hover:opacity-100 hover:text-primary",
-                  )}
-                >
-                  {isToggling ? (
-                    <Loader2 className="size-3.5 animate-spin" />
-                  ) : isSaved ? (
-                    <BookmarkCheck className="size-4" />
-                  ) : (
-                    <Bookmark className="size-4" />
-                  )}
-                </button>
-              )}
-            </div>
-          );
-        })}
+                {/* bookmark */}
+                {signedIn && (
+                  <button
+                    type="button"
+                    onClick={(e) => toggleBookmark(e, item)}
+                    disabled={isToggling}
+                    aria-label={isSaved ? "Remove bookmark" : "Bookmark problem"}
+                    className={cn(
+                      "flex size-7 items-center justify-center rounded-tab transition-colors",
+                      isSaved
+                        ? "text-accent hover:opacity-75"
+                        : "text-ink-4 opacity-0 group-hover:opacity-100 hover:text-ink",
+                    )}
+                  >
+                    {isToggling ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : isSaved ? (
+                      <BookmarkCheck className="size-4" />
+                    ) : (
+                      <Bookmark className="size-4" />
+                    )}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       <div ref={sentinelRef} className="flex justify-center py-4">
         {isFetchingNextPage && (
-          <Loader2 className="size-5 animate-spin text-muted-foreground" />
+          <Loader2 className="size-5 animate-spin text-ink-3" />
         )}
       </div>
     </div>

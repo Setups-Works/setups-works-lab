@@ -120,7 +120,7 @@ export function NotesPanel({ questionId }: { questionId?: string }) {
                     )}
                   >
                     <p className="truncate font-medium">{n.title}</p>
-                    <p className={cn("truncate text-[10px]", active?._id === n._id ? "text-primary-foreground/70" : "text-muted-foreground")}>
+                    <p className={cn("truncate text-[11px]", active?._id === n._id ? "text-primary-foreground/70" : "text-muted-foreground")}>
                       {new Date(n.updatedAt).toLocaleDateString()}
                     </p>
                   </button>

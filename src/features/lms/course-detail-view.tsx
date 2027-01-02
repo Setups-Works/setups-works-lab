@@ -42,7 +42,7 @@ export function CourseDetailView({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               {course.ratingCount > 0 && course.ratingAvg != null && (
                 <span className="inline-flex items-center gap-1">
-                  <Star className="size-4 text-amber-500" /> {course.ratingAvg.toFixed(1)} ({course.ratingCount} reviews)
+                  <Star className="size-4 text-warning" /> {course.ratingAvg.toFixed(1)} ({course.ratingCount} reviews)
                 </span>
               )}
               {course.students > 0 && (
@@ -60,7 +60,7 @@ export function CourseDetailView({
               <ul className="grid gap-2 sm:grid-cols-2">
                 {course.outcomes.map((o) => (
                   <li key={o} className="flex gap-2 text-sm">
-                    <Check className="mt-0.5 size-4 shrink-0 text-[#006bff]" /> {o}
+                    <Check className="mt-0.5 size-4 shrink-0 text-accent" /> {o}
                   </li>
                 ))}
               </ul>
@@ -134,11 +134,11 @@ export function CourseDetailView({
 
               <ul className="space-y-2 border-t pt-4 text-sm text-muted-foreground">
                 {course.lessonCount > 0 && (
-                  <li className="flex items-center gap-2"><BookOpen className="size-4 text-[#006bff]" /> {pluralize(course.lessonCount, "lesson")}</li>
+                  <li className="flex items-center gap-2"><BookOpen className="size-4 text-accent" /> {pluralize(course.lessonCount, "lesson")}</li>
                 )}
-                {duration && <li className="flex items-center gap-2"><Clock className="size-4 text-[#006bff]" /> {duration} of content</li>}
-                {course.level && <li className="flex items-center gap-2"><Layers className="size-4 text-[#006bff]" /> {course.level}</li>}
-                <li className="flex items-center gap-2"><Globe className="size-4 text-[#006bff]" /> {course.language.toUpperCase()}</li>
+                {duration && <li className="flex items-center gap-2"><Clock className="size-4 text-accent" /> {duration} of content</li>}
+                {course.level && <li className="flex items-center gap-2"><Layers className="size-4 text-accent" /> {course.level}</li>}
+                <li className="flex items-center gap-2"><Globe className="size-4 text-accent" /> {course.language.toUpperCase()}</li>
               </ul>
             </div>
           </div>

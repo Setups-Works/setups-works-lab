@@ -7,7 +7,7 @@ export function InfoLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-svh bg-background text-foreground flex flex-col overflow-hidden">
       <PageAura height={520} />
-      <header className="sticky top-0 z-20 border-b border-black/[0.06] bg-background/70 backdrop-blur-xl dark:border-white/[0.08]">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
           <Link href="/" className="text-sm font-bold text-primary">
             {APP_NAME}
@@ -19,7 +19,7 @@ export function InfoLayout({ children }: { children: React.ReactNode }) {
             <Link href="/about" className="hover:text-foreground transition-colors hidden sm:block">About</Link>
             <Link href="/contact" className="hover:text-foreground transition-colors hidden sm:block">Contact</Link>
             <Link href="/feedback" className="hover:text-foreground transition-colors">Feedback</Link>
-            <Link href="/beta/join" className="rounded-md border border-purple-500/40 bg-purple-500/10 px-3 py-1.5 text-xs font-bold text-purple-400 hover:bg-purple-500/20 transition-colors">
+            <Link href="/beta/join" className="at-violet tint rounded-ctl px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-90">
               Join Beta
             </Link>
             <Link href="/login" className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition-colors">
@@ -56,7 +56,7 @@ export function InfoLayout({ children }: { children: React.ReactNode }) {
             <p className="order-2 sm:order-1">© {new Date().getFullYear()} {APP_NAME}</p>
             <div className="order-1 flex items-center gap-1.5 sm:order-2">
               from the
-              <Heart className="size-3 fill-red-500 text-red-500" />
+              <Heart className="size-3 fill-critical text-critical" />
               <img src="/white.png" alt="Setups Works" className="hidden h-5 w-auto dark:inline-block" />
               <img src="/black.png" alt="Setups Works" className="inline-block h-5 w-auto dark:hidden" />
             </div>

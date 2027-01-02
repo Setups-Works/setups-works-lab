@@ -18,8 +18,8 @@ export function PlanBadge({
       className={cn(
         "inline-flex items-center justify-center rounded font-bold tracking-wider",
         def.badgeClass,
-        size === "xs" && "px-1 py-0 text-[8px]",
-        size === "sm" && "px-1.5 py-0.5 text-[10px]",
+        size === "xs" && "px-1 py-0 text-[11px]",
+        size === "sm" && "px-1.5 py-0.5 text-[11px]",
         size === "md" && "px-2 py-1 text-xs",
         className,
       )}

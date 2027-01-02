@@ -166,7 +166,7 @@ function VizPlayer({ viz }: { viz: PlayableViz }) {
     <div className="rounded-lg border bg-card p-3">
       <div className="mb-2 flex items-center justify-between">
         <p className="text-xs font-medium text-muted-foreground">{viz.title}</p>
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">{KIND_LABEL[viz.kind]}</span>
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">{KIND_LABEL[viz.kind]}</span>
       </div>
 
       {viz.kind === "array" && <ArrayStage viz={viz} cur={cur} />}

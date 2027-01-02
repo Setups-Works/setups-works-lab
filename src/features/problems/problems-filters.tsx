@@ -78,12 +78,12 @@ export function ProblemsFilters() {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <div className="relative w-full sm:w-64">
-        <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search problems..."
-          className="h-8 pl-8"
+          className="h-9 pl-8"
         />
       </div>
       <FilterSelect

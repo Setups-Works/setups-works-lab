@@ -21,7 +21,7 @@ interface AnalyticsData {
 
 const MASTERY_LEVELS = [
   { label: "Novice", min: 0, max: 20, color: "text-muted-foreground" },
-  { label: "Learner", min: 20, max: 40, color: "text-blue-500" },
+  { label: "Learner", min: 20, max: 40, color: "text-data" },
   { label: "Practitioner", min: 40, max: 60, color: "text-medium" },
   { label: "Expert", min: 60, max: 80, color: "text-primary" },
   { label: "Master", min: 80, max: 100, color: "text-easy" },
@@ -63,7 +63,7 @@ export function AnalyticsDashboard() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           { label: "Overall Rate", value: `${overallRate}%`, icon: TrendingUp, color: "text-primary" },
-          { label: "Topics Tried", value: String(data?.analysis.length ?? 0), icon: BarChart3, color: "text-blue-500" },
+          { label: "Topics Tried", value: String(data?.analysis.length ?? 0), icon: BarChart3, color: "text-data" },
           { label: "Mastered", value: String(masteredCount), icon: Award, color: "text-easy" },
           { label: "Total Solved", value: String(totalAccepted), icon: Zap, color: "text-medium" },
         ].map((stat) => (
@@ -90,7 +90,7 @@ export function AnalyticsDashboard() {
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{item.category}</span>
-                      <span className={cn("text-[10px] font-semibold", mastery.color)}>{mastery.label}</span>
+                      <span className={cn("text-[11px] font-semibold", mastery.color)}>{mastery.label}</span>
                     </div>
                     <span className="text-muted-foreground">{item.accepted}/{item.attempted} · {item.rate}%</span>
                   </div>
@@ -142,7 +142,7 @@ export function AnalyticsDashboard() {
               {data.strongAreas.slice(0, 3).map((a) => (
                 <div key={a.category} className="flex justify-between text-xs">
                   <span>{a.category}</span>
-                  <Badge variant="outline" className="text-easy border-easy/30 text-[10px]">{a.rate}%</Badge>
+                  <Badge variant="outline" className="text-easy border-easy/30 text-[11px]">{a.rate}%</Badge>
                 </div>
               ))}
             </CardContent>
@@ -155,7 +155,7 @@ export function AnalyticsDashboard() {
               {data.weakAreas.slice(0, 3).map((a) => (
                 <div key={a.category} className="flex justify-between text-xs">
                   <span>{a.category}</span>
-                  <Badge variant="outline" className="text-destructive border-destructive/30 text-[10px]">{a.rate}%</Badge>
+                  <Badge variant="outline" className="text-destructive border-destructive/30 text-[11px]">{a.rate}%</Badge>
                 </div>
               ))}
             </CardContent>

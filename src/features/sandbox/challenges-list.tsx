@@ -102,7 +102,7 @@ export function ChallengesList() {
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <DifficultyBadge difficulty={item.difficulty} />
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-[11px]">
                       {FRONTEND_TECH_LABELS[item.tech as FrontendTech] ??
                         item.tech}
                     </Badge>

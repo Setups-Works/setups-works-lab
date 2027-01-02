@@ -22,9 +22,9 @@ interface Discussion {
 }
 
 const KIND_COLORS: Record<string, string> = {
-  discussion: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+  discussion: "at-blue tint",
   solution: "bg-primary/10 text-primary border-primary/20",
-  question: "bg-purple-500/10 text-purple-500 border-purple-500/20",
+  question: "at-violet tint",
 };
 
 export function DiscussionList({
@@ -101,7 +101,7 @@ export function DiscussionList({
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className={cn("inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium", KIND_COLORS[d.kind])}>
+                  <span className={cn("inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium", KIND_COLORS[d.kind])}>
                     {d.kind}
                   </span>
                   <p className="font-medium text-sm leading-tight">{d.title}</p>
@@ -110,7 +110,7 @@ export function DiscussionList({
                   <span className="flex items-center gap-1">
                     <Avatar className="size-4">
                       <AvatarImage src={d.author.image} />
-                      <AvatarFallback className="text-[8px]">{d.author.name[0]}</AvatarFallback>
+                      <AvatarFallback className="text-[11px]">{d.author.name[0]}</AvatarFallback>
                     </Avatar>
                     {d.author.username}
                   </span>
@@ -125,7 +125,7 @@ export function DiscussionList({
                 {d.tags.length > 0 && (
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {d.tags.slice(0, 3).map((t) => (
-                      <span key={t} className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">{t}</span>
+                      <span key={t} className="rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">{t}</span>
                     ))}
                   </div>
                 )}

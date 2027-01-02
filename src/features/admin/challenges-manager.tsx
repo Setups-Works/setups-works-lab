@@ -128,7 +128,7 @@ export function ChallengesManager() {
                     <DifficultyBadge difficulty={challenge.difficulty} />
                   </TableCell>
                   <TableCell>
-                    <Badge variant="secondary" className="text-[10px]">
+                    <Badge variant="secondary" className="text-[11px]">
                       {FRONTEND_TECH_LABELS[challenge.tech as FrontendTech] ??
                         challenge.tech}
                     </Badge>

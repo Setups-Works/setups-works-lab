@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import Script from "next/script";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/providers";
@@ -24,11 +24,18 @@ config.autoAddCss = false;
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-// Display face for marketing headlines — geometric/technical, pairs with Geist.
+// Product wordmark face (DESIGN.md §2)
+const brandSerif = Instrument_Serif({
+  variable: "--font-brand-serif",
+  subsets: ["latin"],
+  weight: "400",
+});
+// Display face for marketing headlines (DESIGN.md §12).
+// Omit explicit `weight` array so Google Fonts serves the variable font without
+// multi-weight `&` query params that trigger a Next.js 15.5 Turbopack bug.
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
 });
 
 export const viewport: Viewport = {
@@ -307,7 +314,7 @@ export default async function RootLayout({
       <head>
         <JsonLd data={jsonLd} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} font-sans antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${brandSerif.variable} ${spaceGrotesk.variable} font-sans antialiased`}>
         <Providers>
           {children}
           {/* Google One Tap for signed-out visitors (client id is public by design) */}

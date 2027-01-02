@@ -80,7 +80,7 @@ export function QuestionPanel({ question }: { question: QuestionDetail }) {
             {question.tags.length > 0 && (
               <div className="flex flex-wrap gap-1.5 border-t pt-3">
                 {question.tags.map((tag) => (
-                  <Badge key={tag} variant="outline" className="text-[10px]">
+                  <Badge key={tag} variant="outline" className="text-[11px]">
                     {tag}
                   </Badge>
                 ))}
@@ -202,7 +202,7 @@ function SubmissionsTab({ questionId }: { questionId: string }) {
               >
                 {submission.status}
               </span>
-              <Badge variant="outline" className="text-[10px]">
+              <Badge variant="outline" className="text-[11px]">
                 {submission.language}
               </Badge>
               <span className="text-xs text-muted-foreground">

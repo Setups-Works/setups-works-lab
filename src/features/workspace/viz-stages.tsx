@@ -15,18 +15,18 @@ import type {
 const CELL_CLASS: Record<CellState, string> = {
   default: "bg-primary/10 text-foreground",
   active: "bg-primary text-primary-foreground",
-  compare: "bg-amber-400 text-amber-950",
-  swap: "bg-violet-500 text-white",
-  visited: "bg-sky-400 text-sky-950",
-  done: "bg-emerald-500 text-white",
+  compare: "bg-warning text-ink",
+  swap: "bg-ink text-paper",
+  visited: "bg-data text-paper",
+  done: "bg-success text-paper",
 };
 const NODE_FILL: Record<CellState, string> = {
   default: "fill-primary/15",
   active: "fill-primary",
-  compare: "fill-amber-400",
-  swap: "fill-violet-500",
-  visited: "fill-sky-400",
-  done: "fill-emerald-500",
+  compare: "fill-warning",
+  swap: "fill-ink",
+  visited: "fill-data",
+  done: "fill-success",
 };
 const STATE_LABEL: Record<CellState, string> = {
   default: "idle",
@@ -42,7 +42,7 @@ export function Legend({ states }: { states: Set<CellState> }) {
   const used = (["active", "compare", "swap", "visited", "done"] as CellState[]).filter((s) => states.has(s));
   if (!used.length) return null;
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-2 text-[10px] text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-2 text-[11px] text-muted-foreground">
       {used.map((s) => (
         <span key={s} className="flex items-center gap-1">
           <span className={cn("size-2.5 rounded-sm", CELL_CLASS[s].split(" ")[0])} />
@@ -72,7 +72,7 @@ export function ArrayStage({ viz, cur }: { viz: ArrayVisualization; cur: number 
           <div key={i} className="flex flex-col items-center gap-1">
             <div className="flex h-4 items-end gap-0.5">
               {ptrs.map((p) => (
-                <span key={p.label} className="rounded bg-primary px-1 text-[9px] font-bold leading-4 text-primary-foreground">
+                <span key={p.label} className="rounded bg-primary px-1 text-[11px] font-bold leading-4 text-primary-foreground">
                   {p.label}
                 </span>
               ))}
@@ -86,7 +86,7 @@ export function ArrayStage({ viz, cur }: { viz: ArrayVisualization; cur: number 
             >
               {String(val)}
             </motion.div>
-            <span className="text-[9px] text-muted-foreground">{i}</span>
+            <span className="text-[11px] text-muted-foreground">{i}</span>
           </div>
         );
       })}
@@ -132,7 +132,7 @@ export function ListStage({ viz, cur }: { viz: ListVisualization; cur: number })
               <div className="flex flex-col items-center gap-1">
                 <div className="flex h-4 items-end gap-0.5">
                   {ptrs.map((p) => (
-                    <span key={p.label} className="rounded bg-primary px-1 text-[9px] font-bold leading-4 text-primary-foreground">{p.label}</span>
+                    <span key={p.label} className="rounded bg-primary px-1 text-[11px] font-bold leading-4 text-primary-foreground">{p.label}</span>
                   ))}
                 </div>
                 <motion.div
@@ -147,7 +147,7 @@ export function ListStage({ viz, cur }: { viz: ListVisualization; cur: number })
             </div>
           );
         })}
-        <span className="ml-1 text-[10px] text-muted-foreground">∅</span>
+        <span className="ml-1 text-[11px] text-muted-foreground">∅</span>
       </div>
     </div>
   );
@@ -249,7 +249,7 @@ export function GraphStage({ viz, cur }: { viz: GraphVisualization; cur: number 
                 animate={{ scale: state === "active" ? 1.12 : 1 }}
                 style={{ transformOrigin: `${px(p.x)}px ${py(p.y)}px` }}
               />
-              <text x={px(p.x)} y={py(p.y) + 3.5} textAnchor="middle" className={cn("text-[10px] font-semibold", state === "default" ? "fill-foreground" : "fill-white")}>
+              <text x={px(p.x)} y={py(p.y) + 3.5} textAnchor="middle" className={cn("text-[11px] font-semibold", state === "default" ? "fill-foreground" : "fill-white")}>
                 {nd.label}
               </text>
             </g>

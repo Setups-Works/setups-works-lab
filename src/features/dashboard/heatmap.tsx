@@ -76,7 +76,7 @@ export function ActivityHeatmap({ days }: { days: HeatmapDay[] }) {
           {monthLabels.slice(1).map((month) => (
             <span
               key={`${month.label}-${month.index}`}
-              className="absolute text-[10px] text-muted-foreground"
+              className="absolute text-[11px] text-ink-3"
               style={{ left: `${month.index * 13}px` }}
             >
               {month.label}
@@ -105,7 +105,7 @@ export function ActivityHeatmap({ days }: { days: HeatmapDay[] }) {
             </div>
           ))}
         </div>
-        <div className="mt-2 flex items-center gap-1 text-[10px] text-muted-foreground">
+        <div className="mt-2 flex items-center gap-1 text-[11px] text-ink-3">
           Less
           {[0, 1, 2, 4, 7].map((count) => (
             <span

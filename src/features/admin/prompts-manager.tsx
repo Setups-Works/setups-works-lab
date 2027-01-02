@@ -84,11 +84,11 @@ export function PromptsManager() {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-medium">{prompt.name}</p>
-                <Badge variant="outline" className="font-mono text-[10px]">
+                <Badge variant="outline" className="font-mono text-[11px]">
                   {prompt.key}
                 </Badge>
                 {prompt.overridden && (
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-[11px]">
                     customized
                   </Badge>
                 )}

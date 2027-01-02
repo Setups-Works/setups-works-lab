@@ -14,14 +14,14 @@ export function CourseCard({ course, href }: { course: CourseCardData; href: str
   return (
     <Link
       href={href}
-      className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-[#006bff]/50"
+      className="group flex flex-col overflow-hidden rounded-card border bg-card transition-colors hover:border-line-3"
     >
       <div className={cn("relative aspect-video w-full", course.thumbnailUrl ? "bg-muted" : PLACEHOLDER_BG)}>
         {course.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={course.thumbnailUrl} alt="" loading="lazy" className="size-full object-cover" />
         ) : (
-          <div className="flex size-full items-center justify-center text-[#006bff]/60">
+          <div className="flex size-full items-center justify-center text-ink-3">
             <GraduationCap className="size-12" />
           </div>
         )}
@@ -32,12 +32,12 @@ export function CourseCard({ course, href }: { course: CourseCardData; href: str
           {course.level && <Badge variant="outline" className={levelStyle()}>{course.level}</Badge>}
           {course.category && <Badge variant="outline" className={CATEGORY_STYLE}>{course.category}</Badge>}
         </div>
-        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-[#006bff]">{course.title}</h3>
+        <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-accent">{course.title}</h3>
         {course.instructorName && <p className="text-xs text-muted-foreground">{course.instructorName}</p>}
         <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-muted-foreground">
           {course.ratingCount > 0 && course.ratingAvg != null && (
             <span className="inline-flex items-center gap-1">
-              <Star className="size-3 text-amber-500" /> {course.ratingAvg.toFixed(1)} ({course.ratingCount})
+              <Star className="size-3 text-warning" /> {course.ratingAvg.toFixed(1)} ({course.ratingCount})
             </span>
           )}
           {course.lessonCount > 0 && (
@@ -52,7 +52,7 @@ export function CourseCard({ course, href }: { course: CourseCardData; href: str
           )}
         </div>
         <div className="flex items-baseline gap-2">
-          <span className="text-base font-bold text-[#006bff]">{formatPrice(course.priceInr)}</span>
+          <span className="text-base font-bold text-ink">{formatPrice(course.priceInr)}</span>
           {off > 0 && course.compareAtInr != null && (
             <span className="text-xs text-muted-foreground line-through">{formatPrice(course.compareAtInr)}</span>
           )}

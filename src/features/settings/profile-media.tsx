@@ -130,7 +130,7 @@ export function ProfileMedia({
                 onClick={() => avatarInput.current?.click()}
                 disabled={busy === "avatar"}
                 aria-label="Change profile photo"
-                className="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-[#006bff] text-white shadow ring-2 ring-background transition-transform hover:scale-105"
+                className="absolute -bottom-1 -right-1 flex size-7 items-center justify-center rounded-full bg-ink text-paper shadow-hair ring-2 ring-paper transition-transform hover:scale-105"
               >
                 {busy === "avatar" ? <Loader2 className="size-3.5 animate-spin" /> : <Pencil className="size-3.5" />}
               </button>

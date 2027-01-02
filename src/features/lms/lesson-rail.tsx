@@ -37,8 +37,8 @@ export function LessonRail({ courseSlug, sections, currentLessonId, completedIds
                   <>
                     <span
                       className={cn(
-                        "flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]",
-                        done ? "border-[#006bff] bg-[#006bff] text-white" : cn("border-transparent", KIND_STYLE[lesson.kind].chip, KIND_STYLE[lesson.kind].icon),
+                        "flex size-5 shrink-0 items-center justify-center rounded-full border text-[11px]",
+                        done ? "border-ink bg-ink text-paper" : cn("border-transparent", KIND_STYLE[lesson.kind].chip, KIND_STYLE[lesson.kind].icon),
                       )}
                     >
                       {done ? <Check className="size-3" /> : !openable ? <Lock className="size-3" /> : <Icon className="size-3" />}
@@ -51,7 +51,7 @@ export function LessonRail({ courseSlug, sections, currentLessonId, completedIds
                 );
                 const cls = cn(
                   "flex items-center gap-2 px-3 py-2 text-sm",
-                  current && "bg-[#006bff]/10 font-medium text-[#006bff]",
+                  current && "bg-accent-wash font-medium text-accent",
                   openable ? "hover:bg-accent/60" : "cursor-not-allowed opacity-60",
                 );
                 return (

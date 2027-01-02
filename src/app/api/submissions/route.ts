@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireUser } from "@/lib/api-auth";
-import { enforceRateLimit } from "@/lib/rate-limit";
+import { requireUser } from "@/core/auth";
+import { domainEvents } from "@/core/events";
+import { enforceRateLimit } from "@/core/rate-limit";
 import { getLanguage, type Difficulty } from "@/lib/constants";
-import { submitRequestSchema } from "@/schemas/execution";
-import { runTestSuite, suiteToSubmissionStatus } from "@/services/execution";
+import {
+  submitRequestSchema,
+  runTestSuite,
+  suiteToSubmissionStatus,
+} from "@/modules/execution";
+import { registerSubmissionEventHandlers } from "@/modules/events";
 import { getDailyChallenge, scoreContestSolve } from "@/services/contests";
 import { XP_DAILY_CHALLENGE_BONUS } from "@/lib/constants";
-import {
-  recordAcceptedSolve,
-  recordDailyActivity,
-} from "@/services/gamification";
+import { recordAcceptedSolve } from "@/services/gamification";
 import {
   getSubmittableQuestion,
   hasPriorAccepted,
@@ -17,9 +19,6 @@ import {
   incrementQuestionStats,
   listUserSubmissions,
 } from "@/services/submissions";
-import { getPostHogServer } from "@/lib/posthog-server";
-import { lmsEnabled } from "@/lib/lms/flag";
-import { completeProblemLessons } from "@/services/lms-learn";
 
 export const maxDuration = 120;
 
@@ -106,11 +105,11 @@ export async function POST(req: NextRequest) {
   await incrementQuestionStats(question.id, accepted);
 
   let rewards = null;
-  await recordDailyActivity(session.user.id, accepted);
+  let isDaily = false;
   if (accepted) {
     // Solving today's daily challenge grants bonus XP
     const daily = await getDailyChallenge().catch(() => null);
-    const isDaily = daily?.id === question.id;
+    isDaily = daily?.id === question.id;
     rewards = await recordAcceptedSolve({
       userId: session.user.id,
       kind: "dsa",
@@ -121,27 +120,37 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // An accepted solve also completes any course lesson built on this problem.
-  if (accepted && lmsEnabled()) {
-    await completeProblemLessons(session.user.id, question.slug).catch((e) => console.error("[lms] problem lesson", e));
-  }
-
-  const posthog = getPostHogServer();
-  posthog?.capture({
-    distinctId: session.user.id,
-    event: "code_submitted",
-    properties: {
-      status,
-      language: language.id,
-      difficulty: question.difficulty,
-      category: question.category,
-      first_accept: firstAccept,
-      in_contest: !!contestId,
-      passed_count: suite.passedCount,
-      total_count: suite.totalCount,
-      runtime_ms: suite.totalTimeMs,
-    },
+  // Register subscribers idempotently and emit decoupled domain events
+  // (daily activity, LMS problem-lesson completion, analytics).
+  registerSubmissionEventHandlers();
+  const baseEvent = {
+    submissionId: submission.id,
+    userId: session.user.id,
+    questionId: question.id,
+    questionSlug: question.slug,
+    language: language.id,
+    status,
+    accepted,
+    firstAccept,
+    difficulty: question.difficulty as Difficulty,
+    category: question.category,
+    tags: question.tags,
+    contestSlug: parsed.data.contestSlug ?? null,
+    inContest: !!contestId,
+    passedCount: suite.passedCount,
+    totalCount: suite.totalCount,
+    runtimeMs: suite.totalTimeMs,
+  };
+  await domainEvents.emit("submission.completed", baseEvent, {
+    eventId: submission.id,
   });
+  if (accepted) {
+    await domainEvents.emit(
+      "submission.accepted",
+      { ...baseEvent, accepted: true, isDailyChallenge: isDaily },
+      { eventId: submission.id },
+    );
+  }
 
   return NextResponse.json({
     submissionId: submission.id,

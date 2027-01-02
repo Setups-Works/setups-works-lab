@@ -16,7 +16,7 @@ interface DailyTask { day: string; task: string; type: "theory" | "practice" | "
 interface Week { week: number; theme: string; topics: string[]; dailyTasks: DailyTask[]; goal: string }
 interface Plan { title: string; totalWeeks: number; hoursPerDay: number; weeks: Week[]; tips: string[]; milestones: { week: number; milestone: string }[] }
 
-const TYPE_COLORS = { theory: "bg-blue-500/10 text-blue-600 border-blue-500/20", practice: "bg-primary/10 text-primary border-primary/20", review: "bg-purple-500/10 text-purple-600 border-purple-500/20" };
+const TYPE_COLORS = { theory: "at-blue tint", practice: "bg-primary/10 text-primary border-primary/20", review: "at-violet tint" };
 
 export function AiStudyPlanner() {
   const [goal, setGoal] = useState("");
@@ -116,8 +116,8 @@ export function AiStudyPlanner() {
                         <span className="text-xs font-bold text-muted-foreground w-6 shrink-0">{task.day.slice(0,3)}</span>
                         <p className="flex-1 text-xs">{task.task}</p>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className={cn("rounded border px-1.5 py-0.5 text-[10px] font-medium", TYPE_COLORS[task.type])}>{task.type}</span>
-                          <span className="text-[10px] text-muted-foreground">{task.mins}m</span>
+                          <span className={cn("rounded border px-1.5 py-0.5 text-[11px] font-medium", TYPE_COLORS[task.type])}>{task.type}</span>
+                          <span className="text-[11px] text-muted-foreground">{task.mins}m</span>
                         </div>
                       </div>
                     ))}

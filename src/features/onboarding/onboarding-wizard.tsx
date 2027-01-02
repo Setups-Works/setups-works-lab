@@ -40,9 +40,9 @@ const GOALS = [
 ];
 
 const LEVELS = [
-  { id: "beginner", icon: Sprout, label: "Beginner", desc: "Just getting started with coding challenges", color: "text-green-500" },
-  { id: "intermediate", icon: Star, label: "Intermediate", desc: "Comfortable with basics, want to level up", color: "text-blue-500" },
-  { id: "advanced", icon: Flame, label: "Advanced", desc: "Experienced, targeting top-tier companies", color: "text-blue-600" },
+  { id: "beginner", icon: Sprout, label: "Beginner", desc: "Just getting started with coding challenges", color: "text-success" },
+  { id: "intermediate", icon: Star, label: "Intermediate", desc: "Comfortable with basics, want to level up", color: "text-data" },
+  { id: "advanced", icon: Flame, label: "Advanced", desc: "Experienced, targeting top-tier companies", color: "text-ink" },
 ];
 
 const TOPICS = [
@@ -320,11 +320,11 @@ function StepGoal({
             className={cn(
               "group flex h-full w-full items-start gap-4 rounded-xl border-2 p-4 text-left transition-all",
               value === id
-                ? "border-primary bg-primary/5 shadow-sm"
+                ? "border-ink bg-accent-wash"
                 : "border-border hover:border-primary/50 hover:bg-muted/40",
             )}
           >
-            <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", value === id ? "bg-[#006bff] text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary")}>
+            <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-ctl", value === id ? "bg-ink text-paper" : "bg-sunken text-ink-3 group-hover:bg-hover group-hover:text-ink")}>
               <Icon className="size-5" />
             </div>
             <div>
@@ -367,7 +367,7 @@ function StepLevel({
             className={cn(
               "group flex w-full items-center gap-4 rounded-xl border-2 p-4 text-left transition-all",
               value === id
-                ? "border-primary bg-primary/5 shadow-sm"
+                ? "border-ink bg-accent-wash"
                 : "border-border hover:border-primary/50 hover:bg-muted/40",
             )}
           >
@@ -513,12 +513,12 @@ function StepTopics({
                   initial={{ scale: 0 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 400, damping: 12, delay: 0.1 }}
-                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-green-500/15 text-green-600"
+                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success"
                 >
                   <Check className="size-3.5" />
                 </motion.span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-green-600">Published · {current.difficulty} · {current.category}</p>
+                  <p className="text-xs font-medium text-success">Published · {current.difficulty} · {current.category}</p>
                   <p className="mt-0.5 font-semibold leading-snug">{current.title}</p>
                   <a
                     href={`/problems/${current.slug}`}
@@ -637,17 +637,17 @@ function StepDailyGoal({
             className={cn(
               "group flex h-full w-full items-start gap-4 rounded-xl border-2 p-4 text-left transition-all",
               value === v
-                ? "border-primary bg-primary/5 shadow-sm"
+                ? "border-ink bg-accent-wash"
                 : "border-border hover:border-primary/50 hover:bg-muted/40",
             )}
           >
-            <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-lg", value === v ? "bg-[#006bff] text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary")}>
+            <div className={cn("flex size-10 shrink-0 items-center justify-center rounded-ctl", value === v ? "bg-ink text-paper" : "bg-sunken text-ink-3 group-hover:bg-hover group-hover:text-ink")}>
               <Icon className="size-5" />
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <p className="font-semibold text-sm">{label}</p>
-                <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold", value === v ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground")}>
+                <span className={cn("rounded-pill px-2 py-0.5 text-[11px] font-medium", value === v ? "bg-ink text-paper" : "bg-sunken text-ink-3")}>
                   {tag}
                 </span>
               </div>
@@ -702,13 +702,13 @@ function StepPlan({
               className={cn(
                 "relative flex flex-col rounded-2xl border-2 p-5 text-left transition-all",
                 chosen === plan.id
-                  ? "border-primary bg-primary/5 shadow-sm"
+                  ? "border-ink bg-accent-wash"
                   : "border-border hover:border-primary/40 hover:bg-muted/30",
                 plan.highlighted && chosen !== plan.id && "border-primary/40",
               )}
             >
               {plan.highlighted && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-pill bg-ink px-2.5 py-0.5 text-[11px] font-medium text-paper">
                   <Zap className="size-2.5" /> Popular
                 </span>
               )}
@@ -718,12 +718,12 @@ function StepPlan({
               </div>
               <p className="font-bold text-lg">{isFree ? "Free" : `₹${plan.price.monthly}/mo`}</p>
               {!isFree && (
-                <p className="text-[10px] text-primary font-semibold mt-0.5">{plan.trialDays}-day free trial</p>
+                <p className="text-[11px] text-accent font-medium mt-0.5">{plan.trialDays}-day free trial</p>
               )}
               <p className="mt-1 text-xs text-muted-foreground">{plan.tagline}</p>
               <ul className="mt-3 space-y-1">
                 {plan.features.slice(0, 4).map((f, i) => (
-                  <li key={i} className={cn("flex items-center gap-1.5 text-[10px]", !f.included && "opacity-40")}>
+                  <li key={i} className={cn("flex items-center gap-1.5 text-[11px]", !f.included && "opacity-40")}>
                     {f.included ? <Check className="size-2.5 shrink-0 text-primary" /> : <span className="size-2.5">—</span>}
                     {f.text}
                   </li>
@@ -774,7 +774,7 @@ function StepHeader({
       <div className="flex items-center gap-2 mb-1">
         <span className="text-xs font-bold text-primary uppercase tracking-widest">Step {step} / 5</span>
         {optional && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">Optional</span>
+          <span className="rounded-pill bg-sunken px-2 py-0.5 text-[11px] font-medium text-ink-3">Optional</span>
         )}
       </div>
       <h2 className="text-2xl font-bold tracking-tight">{title}</h2>

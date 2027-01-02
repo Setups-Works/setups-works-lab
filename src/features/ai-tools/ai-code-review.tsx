@@ -30,7 +30,7 @@ function ScoreCircle({ score, label }: { score: number; label: string }) {
   return (
     <div className="flex flex-col items-center gap-1">
       <div className={cn("text-2xl font-black", color)}>{score}<span className="text-base font-normal text-muted-foreground">/10</span></div>
-      <div className="text-[10px] text-muted-foreground text-center">{label}</div>
+      <div className="text-[11px] text-muted-foreground text-center">{label}</div>
     </div>
   );
 }

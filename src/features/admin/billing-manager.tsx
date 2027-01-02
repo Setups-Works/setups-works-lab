@@ -67,8 +67,8 @@ interface Summary {
 
 const PLAN_META = {
   free: { label: "Free", bg: "bg-muted/50 border-border text-muted-foreground", icon: null },
-  go: { label: "Go", bg: "bg-blue-500/10 border-blue-500/30 text-blue-500", icon: Zap },
-  plus: { label: "Plus", bg: "bg-yellow-500/10 border-yellow-500/30 text-yellow-500", icon: Crown },
+  go: { label: "Go", bg: "at-blue tint", icon: Zap },
+  plus: { label: "Plus", bg: "at-amber tint", icon: Crown },
 } as const;
 
 function money(amount: number, currency: string) {
@@ -105,11 +105,11 @@ function UsageBar({ usage }: { usage: Usage }) {
     <div className="w-32">
       <div className="mb-1 flex justify-between text-[11px] tabular-nums text-muted-foreground">
         <span>{usage.used.toLocaleString()} / {allowance.toLocaleString()}</span>
-        <span className={cn(near && "font-medium text-amber-500")}>{pct}%</span>
+        <span className={cn(near && "font-medium text-warning")}>{pct}%</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
         <div
-          className={cn("h-full rounded-full", near ? "bg-amber-500" : "bg-primary")}
+          className={cn("h-full rounded-full", near ? "bg-warning" : "bg-primary")}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -262,7 +262,7 @@ export function BillingManager() {
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
                     {r.trialEndsAt && new Date(r.trialEndsAt) > new Date() ? (
-                      <span className="text-amber-500">Trial · {format(new Date(r.trialEndsAt), "MMM d")}</span>
+                      <span className="text-warning">Trial · {format(new Date(r.trialEndsAt), "MMM d")}</span>
                     ) : r.planExpiresAt ? (
                       format(new Date(r.planExpiresAt), "MMM d, yyyy")
                     ) : (

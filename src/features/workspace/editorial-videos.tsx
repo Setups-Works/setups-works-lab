@@ -119,7 +119,7 @@ export function EditorialVideos({ slug, title }: { slug: string; title: string }
           {current ? (
             <>
               {/* Stage: poster until play, then the nocookie embed */}
-              <div className="relative aspect-video w-full bg-black">
+              <div className="relative aspect-video w-full bg-ink">
                 {started ? (
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${current.id}?autoplay=1&rel=0`}
@@ -144,7 +144,7 @@ export function EditorialVideos({ slug, title }: { slug: string; title: string }
                       />
                     )}
                     <span className="absolute inset-0 flex items-center justify-center bg-linear-to-t from-black/50 via-transparent to-transparent">
-                      <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform group-hover:scale-110">
+                      <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-pop transition-transform group-hover:scale-110">
                         <Play className="ml-0.5 size-6" />
                       </span>
                     </span>

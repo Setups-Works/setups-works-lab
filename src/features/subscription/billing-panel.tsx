@@ -63,8 +63,8 @@ export function BillingPanel({ billing, paymentsEnabled = false }: { billing: Bi
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className={cn("flex size-10 items-center justify-center rounded-xl", plan.id === "plus" ? "bg-primary/10" : plan.id === "go" ? "bg-blue-500/10" : "bg-muted")}>
-                {plan.id === "plus" ? <Crown className="size-5 text-primary" /> : plan.id === "go" ? <Zap className="size-5 text-blue-500" /> : <span className="text-xs font-bold text-muted-foreground">F</span>}
+              <div className={cn("flex size-10 items-center justify-center rounded-xl", plan.id === "plus" ? "bg-primary/10" : plan.id === "go" ? "bg-accent-wash" : "bg-sunken")}>
+                {plan.id === "plus" ? <Crown className="size-5 text-primary" /> : plan.id === "go" ? <Zap className="size-5 text-data" /> : <span className="text-xs font-bold text-muted-foreground">F</span>}
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -124,15 +124,15 @@ export function BillingPanel({ billing, paymentsEnabled = false }: { billing: Bi
                 <Crown className="size-4" /> Upgrade to {isFree ? PLANS.go.name : "paid plan"}
               </Button>
             ) : (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 space-y-2">
-                <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+              <div className="rounded-xl border border-warning/30 bg-warning/10 p-3 space-y-2">
+                <p className="flex items-center gap-1.5 text-xs font-semibold text-warning">
                   <Sparkles className="size-3.5" /> Paid plans coming soon
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Online payments aren&apos;t live yet. Join the beta to get Go Plan free for 30 days.
                 </p>
                 <Link href="/beta/join">
-                  <Button size="sm" variant="outline" className="w-full border-amber-500/40 text-amber-400 hover:bg-amber-500/10">
+                  <Button size="sm" variant="outline" className="w-full border-amber-500/40 text-warning hover:bg-amber-500/10">
                     Claim free beta spot →
                   </Button>
                 </Link>

@@ -15,8 +15,8 @@ const TRACKS = [
     description: "The classic 75 questions curated for top tech interviews",
     count: 75,
     difficulty: "Mixed",
-    color: "text-blue-500",
-    bg: "bg-blue-500/10 border-blue-500/20",
+    color: "text-data",
+    bg: "bg-side border-line",
     categories: ["Array", "Binary", "DP", "Graph", "Interval", "Linked List", "Matrix", "String", "Tree", "Heap"],
   },
   {
@@ -25,8 +25,8 @@ const TRACKS = [
     description: "Updated grind list optimized for modern FAANG interviews",
     count: 75,
     difficulty: "Mixed",
-    color: "text-green-500",
-    bg: "bg-green-500/10 border-green-500/20",
+    color: "text-success",
+    bg: "bg-side border-line",
     categories: ["Array", "Stack", "Tree", "Binary Search", "DP", "Graph", "Trie"],
   },
   {
@@ -45,8 +45,8 @@ const TRACKS = [
     description: "Most frequently asked questions at FAANG companies",
     count: 100,
     difficulty: "Mixed",
-    color: "text-blue-500",
-    bg: "bg-blue-500/10 border-blue-500/20",
+    color: "text-data",
+    bg: "bg-side border-line",
     categories: ["Array", "String", "Tree", "DP", "Graph", "Design"],
   },
   {
@@ -55,8 +55,8 @@ const TRACKS = [
     description: "Questions frequently asked in Amazon interviews",
     count: 50,
     difficulty: "Mixed",
-    color: "text-yellow-600",
-    bg: "bg-yellow-500/10 border-yellow-500/20",
+    color: "text-warning",
+    bg: "bg-side border-line",
     categories: ["Array", "String", "Tree", "Graph", "DP", "Design"],
   },
   {
@@ -65,8 +65,8 @@ const TRACKS = [
     description: "Questions frequently asked in Google interviews",
     count: 50,
     difficulty: "Mixed",
-    color: "text-purple-500",
-    bg: "bg-purple-500/10 border-purple-500/20",
+    color: "text-ink",
+    bg: "bg-side border-line",
     categories: ["Array", "String", "Tree", "Graph", "DP", "Math"],
   },
 ];
@@ -85,7 +85,7 @@ export function LearningTracks() {
         return (
           <Card
             key={track.id}
-            className={cn("cursor-pointer transition-all hover:shadow-md", track.bg)}
+            className={cn("cursor-pointer transition-colors hover:bg-hover", track.bg)}
             onClick={() => setExpanded(isExpanded ? null : track.id)}
           >
             <CardHeader className="pb-3">
@@ -112,7 +112,7 @@ export function LearningTracks() {
                   <p className="text-xs text-muted-foreground font-medium">Topics covered:</p>
                   <div className="flex flex-wrap gap-1.5">
                     {track.categories.map((c) => (
-                      <span key={c} className="rounded bg-background/60 border px-2 py-0.5 text-[10px]">{c}</span>
+                      <span key={c} className="rounded bg-background/60 border px-2 py-0.5 text-[11px]">{c}</span>
                     ))}
                   </div>
                 </div>

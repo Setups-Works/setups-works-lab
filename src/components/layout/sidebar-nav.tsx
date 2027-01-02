@@ -8,10 +8,10 @@ import { PlanBadge } from "@/features/subscription/plan-badge";
 import { cn } from "@/lib/utils";
 import { LEARN_NAV_ITEMS, NAV_ITEMS, isLearnPath, type NavItem } from "./nav-items";
 
-const ROW = "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors";
-const ACTIVE = "bg-sidebar-accent font-medium text-sidebar-accent-foreground";
+const ROW = "flex items-center gap-2.5 rounded-tab px-2.5 py-1.5 text-[13.5px] transition-colors duration-[140ms]";
+const ACTIVE = "bg-hover font-medium text-ink";
 const IDLE =
-  "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground";
+  "text-ink-2 hover:bg-hover hover:text-ink";
 
 /** Shared sidebar nav — used by the desktop sidebar and the mobile drawer. */
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
@@ -38,7 +38,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         {Object.entries(groups).map(([group, items], gi) => (
           <div key={group} className={gi > 0 ? "mt-3" : ""}>
             {gi > 0 && (
-              <p className="mb-0.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60">
+              <p className="mb-1 px-2.5 text-[11.5px] font-medium uppercase tracking-wider text-ink-4">
                 {group}
               </p>
             )}
@@ -48,7 +48,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   key={item.href}
                   href={item.href}
                   onClick={onNavigate}
-                  className={cn(ROW, isActive(item) ? (learnMode ? "bg-[#006bff]/10 font-medium text-[#006bff]" : ACTIVE) : IDLE)}
+                  className={cn(ROW, isActive(item) ? (learnMode ? "bg-accent-wash font-medium text-accent" : ACTIVE) : IDLE)}
                 >
                   <item.icon className="size-4" />
                   {item.title}
@@ -59,15 +59,15 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
 
-      <div className="space-y-0.5 border-t p-2">
+      <div className="space-y-0.5 border-t border-line p-2">
         <Link
           href="/settings"
           onClick={onNavigate}
-          className="flex items-center justify-between rounded-lg px-3 py-2 transition-colors hover:bg-sidebar-accent/60"
+          className="flex items-center justify-between rounded-tab px-2.5 py-2 transition-colors hover:bg-hover"
         >
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 text-[12.5px] text-ink-2">
             {plan === "plus" ? (
-              <Crown className="size-3.5 text-primary" />
+              <Crown className="size-3.5 text-ink" />
             ) : (
               <Settings className="size-3.5" />
             )}
@@ -79,7 +79,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
           <Link
             href="/pricing"
             onClick={onNavigate}
-            className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+            className="flex items-center gap-2 rounded-tab bg-accent-wash px-2.5 py-2 text-[12.5px] font-medium text-ink shadow-[inset_0_0_0_1px_var(--accent-line)] transition-colors hover:bg-hover"
           >
             <Crown className="size-3.5" /> Upgrade plan
           </Link>

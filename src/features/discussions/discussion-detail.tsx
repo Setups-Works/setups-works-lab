@@ -413,7 +413,7 @@ function DiscussReplyCard({
     <div className={cn("flex gap-3", isNested && "")}>
       <Avatar className={cn("shrink-0 hover:ring-2 hover:ring-primary transition-all", isNested ? "size-6" : "size-7")}>
         <AvatarImage src={reply.author.image} />
-        <AvatarFallback className="text-[10px]">{reply.author.name[0]}</AvatarFallback>
+        <AvatarFallback className="text-[11px]">{reply.author.name[0]}</AvatarFallback>
       </Avatar>
       <div className="flex-1 rounded-xl bg-muted/50 px-4 py-3">
         <div className="mb-1.5 flex items-center justify-between gap-2">

@@ -26,11 +26,11 @@ const BUG_STATUSES = [
   { value: "duplicate", label: "Duplicate" },
 ];
 const SEVERITY_CLS: Record<string, string> = {
-  low: "text-muted-foreground", medium: "text-blue-500", high: "text-amber-500", critical: "text-red-500",
+  low: "text-muted-foreground", medium: "text-data", high: "text-warning", critical: "text-red-500",
 };
 const BUG_STATUS_CLS: Record<string, string> = {
-  new: "text-blue-500", triaged: "text-violet-500", in_progress: "text-amber-500",
-  fixed: "text-green-500", wontfix: "text-muted-foreground", duplicate: "text-muted-foreground",
+  new: "text-data", triaged: "text-violet-500", in_progress: "text-warning",
+  fixed: "text-success", wontfix: "text-muted-foreground", duplicate: "text-muted-foreground",
 };
 
 export function QaManager() {
@@ -125,7 +125,7 @@ function ContributorsTab() {
                   </p>
                 </div>
                 <span className={cn("shrink-0 text-xs font-medium capitalize",
-                  c.status === "approved" ? "text-green-500" : c.status === "rejected" ? "text-muted-foreground" : "text-amber-500")}>
+                  c.status === "approved" ? "text-success" : c.status === "rejected" ? "text-muted-foreground" : "text-warning")}>
                   ● {c.status}
                 </span>
               </div>
