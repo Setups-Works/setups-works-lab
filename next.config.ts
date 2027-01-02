@@ -82,6 +82,8 @@ const noStore = [
 ];
 
 const nextConfig: NextConfig = {
+  // Self-contained server for the Docker image (see Dockerfile).
+  output: "standalone",
   reactStrictMode: true,
   // Don't advertise the framework/version to scanners.
   poweredByHeader: false,

@@ -1,0 +1,23 @@
+# Only Postgres and Redis, for use with `npm run dev` on your own machine:
+#   docker compose -f compose.dev.yaml up -d
+# Its data is separate from compose.yaml. Ports are open to this machine only.
+name: setups-works-lab-dev
+
+services:
+  postgres:
+    extends:
+      file: compose.yaml
+      service: postgres
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+  redis:
+    extends:
+      file: compose.yaml
+      service: redis
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+
+volumes:
+  postgres-data:
+  redis-data:
