@@ -345,6 +345,31 @@ npm run dev
 
 Open **http://localhost:3000** to preview the app.
 
+### Run with Docker
+
+Needs only Docker, not Node.js.
+
+```bash
+# 1. Configure: fill in the Supabase keys, AUTH_SECRET and POSTGRES_PASSWORD
+cp .env.example .env
+
+# 2. Build and start the app, Postgres and Redis
+docker compose up --build
+```
+
+Open **http://localhost:3000**. `GET /api/health` answers `200` once the server is up.
+
+- **`NEXT_PUBLIC_*` values are fixed when the image is built.** After changing one, run `docker compose up --build` again. All other values are read when the container starts.
+- **Secrets never go into the image.** They come from `.env` at start, and `.dockerignore` keeps every `.env` file out of the build.
+- **The app still uses Supabase.** Postgres and Redis run, but the app does not use them yet. See [docs/TASKS.md](docs/TASKS.md).
+- `docker compose down` stops everything and keeps the data. Adding `-v` also deletes the data.
+
+To run only Postgres and Redis, and the app with `npm run dev`:
+
+```bash
+docker compose -f compose.dev.yaml up -d
+```
+
 ### Initial Run Checklist
 
 1. **Become an admin** — add your email to `ADMIN_EMAILS`, then register at `/register`.
