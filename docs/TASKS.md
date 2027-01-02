@@ -399,7 +399,6 @@ Landing, courses, blog, careers, docs, help, legal and status pages.
 
 ### Rules
 
-- Before starting, ask whether the open marketing redesign branch is merged or dropped. Do not build over unmerged work.
 - Keep URLs, page titles, descriptions, structured data and sitemap entries. Search ranking depends on them.
 - Do not invent user counts, reviews or company logos.
 
