@@ -370,6 +370,38 @@ To run only Postgres and Redis, and the app with `npm run dev`:
 docker compose -f compose.dev.yaml up -d
 ```
 
+### Database migrations (Drizzle)
+
+Migrations live in `drizzle/` and run as a **separate one-off step**, never at app startup:
+
+```bash
+# Against a local Postgres using DATABASE_URL
+npm run db:migrate
+npm run seed -- --apply
+
+# Or with Docker Compose (one-off migrate service)
+docker compose --profile migrate run --rm migrate
+```
+
+- **Until TASK-08, `DATABASE_URL` must point at the same Postgres that Supabase uses** (locally: `npx supabase start`). Never point Supabase and Drizzle at different databases.
+- **Existing Supabase database (do NOT re-run the baseline migration):** Mark `0000_init_schema` and `0001_functions_and_triggers` as already applied in `drizzle.__drizzle_migrations` before running future migrations. Compute each SQL file's SHA-256 hash and `when` timestamp from `drizzle/meta/_journal.json`:
+
+```sql
+CREATE SCHEMA IF NOT EXISTS drizzle;
+CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
+  id SERIAL PRIMARY KEY,
+  hash text NOT NULL,
+  created_at bigint
+);
+-- Insert one row per baseline entry in drizzle/meta/_journal.json:
+--   hash       = sha256 hex digest of drizzle/<tag>.sql
+--   created_at = entry.when (milliseconds from _journal.json)
+INSERT INTO drizzle.__drizzle_migrations (hash, created_at)
+VALUES
+  ('<sha256-of-0000_init_schema.sql>', 1798904890810),
+  ('<sha256-of-0001_functions_and_triggers.sql>', 1798904897864);
+```
+
 ### Initial Run Checklist
 
 1. **Become an admin** — add your email to `ADMIN_EMAILS`, then register at `/register`.

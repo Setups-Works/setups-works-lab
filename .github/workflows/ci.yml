@@ -36,6 +36,47 @@ jobs:
           # Build-time placeholders; real values are set on the host platform
           AUTH_SECRET: ci-build-secret
 
+  database:
+    name: Drizzle migrations & seed
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: lab
+          POSTGRES_DB: lab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U lab -d lab"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://lab:lab@127.0.0.1:5432/lab
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Apply Drizzle migrations to empty Postgres
+        run: npm run db:migrate
+
+      - name: Verify schema, functions and triggers
+        run: node scripts/test-db-migrations.mjs
+
+      - name: Seed questions (and verify idempotency)
+        run: |
+          npm run seed -- --apply
+          npm run seed -- --apply
+
   e2e:
     name: Playwright smoke
     runs-on: ubuntu-latest

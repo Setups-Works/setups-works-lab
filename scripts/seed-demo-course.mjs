@@ -1,5 +1,5 @@
 /**
- * Seeds a complete demo course into Supabase so the Learn experience can be
+ * Seeds a complete demo course into Postgres so the Learn experience can be
  * explored end to end: a Google Drive video, reading, a real coding-problem
  * lesson, and a gated quiz. Edit the course afterwards in /admin/courses.
  *
@@ -11,10 +11,10 @@
  *   node scripts/seed-demo-course.mjs --apply
  *   node scripts/seed-demo-course.mjs --apply --reset
  *
- * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (env, .env.local or .env).
+ * Needs DATABASE_URL (env, .env.local or .env).
  */
 import { readFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
+import postgres from "postgres";
 
 const APPLY = process.argv.includes("--apply");
 const RESET = process.argv.includes("--reset");
@@ -180,65 +180,98 @@ if (!APPLY) {
   process.exit(0);
 }
 
-const url = loadEnv("NEXT_PUBLIC_SUPABASE_URL");
-const key = loadEnv("SUPABASE_SERVICE_ROLE_KEY");
-if (!url || !key) {
-  console.error("Missing NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
+const databaseUrl = loadEnv("DATABASE_URL");
+if (!databaseUrl) {
+  console.error("Missing DATABASE_URL (env, .env.local or .env)");
   process.exit(1);
 }
-const sb = createClient(url, key, { auth: { persistSession: false } });
-const must = ({ data, error }, what) => {
-  if (error) throw new Error(`${what}: ${error.message}`);
-  return data;
-};
 
-const { data: existing } = await sb.from("courses").select("id").eq("slug", SLUG).maybeSingle();
-if (existing) {
-  if (!RESET) {
-    console.log(`\n/${SLUG} already exists — left untouched. Use --reset to recreate it.`);
-    process.exit(0);
+const sql = postgres(databaseUrl, { max: 1 });
+try {
+  const existingRows = await sql`SELECT id FROM courses WHERE slug = ${SLUG} LIMIT 1`;
+  const existing = existingRows[0];
+  if (existing) {
+    if (!RESET) {
+      console.log(`\n/${SLUG} already exists — left untouched. Use --reset to recreate it.`);
+      process.exit(0);
+    }
+    const [{ count: enrollCount }] = await sql`
+      SELECT count(*)::int AS count FROM course_enrollments WHERE course_id = ${existing.id}
+    `;
+    const [{ count: orderCount }] = await sql`
+      SELECT count(*)::int AS count FROM course_orders WHERE course_id = ${existing.id}
+    `;
+    if (enrollCount || orderCount) {
+      console.error(`\nRefusing to reset: ${enrollCount} enrolment(s) and ${orderCount} order(s) exist. Edit the course in the admin instead.`);
+      process.exit(1);
+    }
+    await sql`DELETE FROM courses WHERE id = ${existing.id}`;
   }
-  const { count } = await sb.from("course_enrollments").select("id", { count: "exact", head: true }).eq("course_id", existing.id);
-  const { count: orders } = await sb.from("course_orders").select("id", { count: "exact", head: true }).eq("course_id", existing.id);
-  if (count || orders) {
-    console.error(`\nRefusing to reset: ${count} enrolment(s) and ${orders} order(s) exist. Edit the course in the admin instead.`);
+
+  const problemRows = await sql`
+    SELECT id FROM questions WHERE slug = ${PROBLEM_SLUG} AND is_published = true LIMIT 1
+  `;
+  if (!problemRows[0]) {
+    console.error(`The coding problem "${PROBLEM_SLUG}" isn't published, so the problem lesson would be empty. Seed the question bank first.`);
     process.exit(1);
   }
-  must(await sb.from("courses").delete().eq("id", existing.id), "delete existing");
-}
 
-const { data: problem } = await sb.from("questions").select("id").eq("slug", PROBLEM_SLUG).eq("is_published", true).maybeSingle();
-if (!problem) {
-  console.error(`The coding problem "${PROBLEM_SLUG}" isn't published, so the problem lesson would be empty. Seed the question bank first.`);
-  process.exit(1);
-}
+  await sql.begin(async (tx) => {
+    const [created] = await tx`
+      INSERT INTO courses (
+        slug, title, subtitle, description, category, level, language, tags,
+        price_inr, compare_at_inr, is_free, instructor_name, instructor_bio,
+        outcomes, requirements, seo_title, seo_description, seo_keywords,
+        stats, status, published_at
+      ) VALUES (
+        ${course.slug}, ${course.title}, ${course.subtitle}, ${course.description},
+        ${course.category}, ${course.level}, ${course.language}, ${course.tags},
+        ${course.price_inr}, ${course.compare_at_inr}, ${course.is_free},
+        ${course.instructor_name}, ${course.instructor_bio}, ${course.outcomes},
+        ${course.requirements}, ${course.seo_title}, ${course.seo_description},
+        ${course.seo_keywords},
+        ${tx.json({ lesson_count: lessonCount, duration_s: totalSeconds })},
+        'published', now()
+      )
+      RETURNING id
+    `;
 
-const created = must(
-  await sb.from("courses").insert({ ...course, stats: { lesson_count: lessonCount, duration_s: totalSeconds }, status: "published", published_at: new Date().toISOString() }).select("id").single(),
-  "course",
-);
-
-try {
-  for (const [si, s] of sections.entries()) {
-    const section = must(await sb.from("course_sections").insert({ course_id: created.id, title: s.title, position: si }).select("id").single(), "section");
-    for (const [li, l] of s.lessons.entries()) {
-      const { quiz, ...row } = l;
-      const lesson = must(
-        await sb.from("course_lessons").insert({ ...row, course_id: created.id, section_id: section.id, position: li }).select("id").single(),
-        `lesson ${l.title}`,
-      );
-      if (quiz) {
-        must(
-          await sb.from("quiz_questions").insert(quiz.map((q, position) => ({ ...q, lesson_id: lesson.id, position }))),
-          "quiz questions",
-        );
+    for (const [si, s] of sections.entries()) {
+      const [section] = await tx`
+        INSERT INTO course_sections (course_id, title, position)
+        VALUES (${created.id}, ${s.title}, ${si})
+        RETURNING id
+      `;
+      for (const [li, l] of s.lessons.entries()) {
+        const [lesson] = await tx`
+          INSERT INTO course_lessons (
+            course_id, section_id, title, position, kind, video, duration_s,
+            body_md, is_free_preview, problem_slug, pass_percent, gate_next
+          ) VALUES (
+            ${created.id}, ${section.id}, ${l.title}, ${li}, ${l.kind},
+            ${l.video ? tx.json(l.video) : null}, ${l.duration_s ?? 0},
+            ${l.body_md ?? null}, ${l.is_free_preview ?? false},
+            ${l.problem_slug ?? null}, ${l.pass_percent ?? 70}, ${l.gate_next ?? false}
+          )
+          RETURNING id
+        `;
+        if (l.quiz) {
+          for (const [position, q] of l.quiz.entries()) {
+            await tx`
+              INSERT INTO quiz_questions (
+                lesson_id, position, prompt, options, correct_index, explanation
+              ) VALUES (
+                ${lesson.id}, ${position}, ${q.prompt},
+                ${tx.json(q.options)}, ${q.correct_index}, ${q.explanation ?? null}
+              )
+            `;
+          }
+        }
       }
     }
-  }
-} catch (e) {
-  // Don't leave a half-built course behind.
-  await sb.from("courses").delete().eq("id", created.id);
-  throw e;
-}
+  });
 
-console.log(`\nCreated and published /${SLUG}. Edit it at /admin/courses (set the video length, add a thumbnail).`);
+  console.log(`\nCreated and published /${SLUG}. Edit it at /admin/courses (set the video length, add a thumbnail).`);
+} finally {
+  await sql.end({ timeout: 5 });
+}
