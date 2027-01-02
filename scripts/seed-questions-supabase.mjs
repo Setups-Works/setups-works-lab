@@ -1,5 +1,5 @@
 /**
- * Seeds the question bank into Supabase (the `questions` table) from the spec
+ * Seeds the question bank into Postgres (the `questions` table) from the spec
  * files in scripts/seed/. Same specs and idempotency as seed-questions.mjs:
  * slugs that already exist are skipped.
  *
@@ -10,10 +10,10 @@
  *   node scripts/seed-questions-supabase.mjs                      # preview
  *   node scripts/seed-questions-supabase.mjs --only=dsa --apply   # insert DSA only
  *
- * Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (env, .env.local or .env).
+ * Needs DATABASE_URL (env, .env.local or .env).
  */
 import { readFileSync } from "node:fs";
-import { createClient } from "@supabase/supabase-js";
+import postgres from "postgres";
 import { SPECS, assertUniqueTitles, buildDoc } from "./seed/build-doc.mjs";
 import { DSA_SPECS } from "./seed/dsa-specs.mjs";
 
@@ -34,7 +34,7 @@ function loadEnv(name) {
 }
 
 /** Map a question doc to the Postgres `questions` columns. */
-function toRow(doc) {
+function toRow(sql, doc) {
   return {
     slug: doc.slug,
     title: doc.title,
@@ -43,56 +43,83 @@ function toRow(doc) {
     tags: doc.tags,
     companies: doc.companies,
     description: doc.description,
-    examples: doc.examples,
+    examples: sql.json(doc.examples),
     constraints: doc.constraints,
-    starter_code: doc.starterCode,
-    test_cases: doc.testCases,
-    solution: doc.solution,
-    editorial: doc.editorial,
+    starter_code: sql.json(doc.starterCode),
+    test_cases: sql.json(doc.testCases),
+    solution: doc.solution ? doc.solution.replaceAll("\0", "\\0") : null,
+    editorial: doc.editorial ?? null,
     hints: doc.hints,
     is_published: doc.isPublished,
     source: doc.source,
-    stats: doc.stats,
+    stats: sql.json(doc.stats),
   };
 }
 
 async function main() {
   assertUniqueTitles();
-  const url = loadEnv("NEXT_PUBLIC_SUPABASE_URL");
-  const sb = createClient(url, loadEnv("SUPABASE_SERVICE_ROLE_KEY"), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  console.log(`Target: ${new URL(url).host} · ${APPLY ? "APPLY" : "dry run (pass --apply to insert)"}`);
+  const databaseUrl = loadEnv("DATABASE_URL");
+  const parsed = new URL(databaseUrl);
+  console.log(
+    `Target: ${parsed.host}${parsed.pathname} · ${APPLY ? "APPLY" : "dry run (pass --apply to insert)"}`,
+  );
   console.log(`Specs loaded: ${SELECTED.length}`);
 
-  const { data: existing, error } = await sb.from("questions").select("slug");
-  if (error) throw error;
-  const have = new Set(existing.map((r) => r.slug));
+  const sql = postgres(databaseUrl, { max: 1 });
+  try {
+    const existing = await sql`SELECT slug FROM questions`;
+    const have = new Set(existing.map((r) => r.slug));
 
-  const rows = [];
-  const failures = [];
-  let skipped = 0;
-  for (const spec of SELECTED) {
-    try {
-      const doc = buildDoc(spec);
-      if (have.has(doc.slug)) skipped++;
-      else rows.push(toRow(doc));
-    } catch (e) {
-      failures.push(`${spec.title}: ${e.message}`);
+    const rows = [];
+    const failures = [];
+    let skipped = 0;
+    for (const spec of SELECTED) {
+      try {
+        const doc = buildDoc(spec);
+        if (have.has(doc.slug)) skipped++;
+        else rows.push(toRow(sql, doc));
+      } catch (e) {
+        failures.push(`${spec.title}: ${e.message}`);
+      }
     }
-  }
 
-  const byDifficulty = {};
-  for (const r of rows) byDifficulty[r.difficulty] = (byDifficulty[r.difficulty] ?? 0) + 1;
-  console.log(`To create: ${rows.length} ${JSON.stringify(byDifficulty)} · Already present: ${skipped} · Failed: ${failures.length}`);
-  for (const f of failures) console.log(`  ✗ ${f}`);
+    const byDifficulty = {};
+    for (const r of rows) byDifficulty[r.difficulty] = (byDifficulty[r.difficulty] ?? 0) + 1;
+    console.log(
+      `To create: ${rows.length} ${JSON.stringify(byDifficulty)} · Already present: ${skipped} · Failed: ${failures.length}`,
+    );
+    for (const f of failures) console.log(`  ✗ ${f}`);
 
-  if (!APPLY || rows.length === 0) return;
-  for (let i = 0; i < rows.length; i += 25) {
-    const { error: insertError } = await sb.from("questions").insert(rows.slice(i, i + 25));
-    if (insertError) throw insertError;
+    if (!APPLY || rows.length === 0) return;
+    for (let i = 0; i < rows.length; i += 25) {
+      const batch = rows.slice(i, i + 25);
+      await sql`
+        INSERT INTO questions ${sql(
+          batch,
+          "slug",
+          "title",
+          "difficulty",
+          "category",
+          "tags",
+          "companies",
+          "description",
+          "examples",
+          "constraints",
+          "starter_code",
+          "test_cases",
+          "solution",
+          "editorial",
+          "hints",
+          "is_published",
+          "source",
+          "stats",
+        )}
+      `;
+    }
+    console.log(`Inserted ${rows.length} questions.`);
+  } finally {
+    await sql.end({ timeout: 5 });
   }
-  console.log(`Inserted ${rows.length} questions.`);
 }
 
 main().catch((error) => {

@@ -27,6 +27,23 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # One-off database migration service (never runs at app startup).
+  # Run manually with: docker compose --profile migrate run --rm migrate
+  migrate:
+    build:
+      context: .
+      target: deps
+    profiles: ["migrate"]
+    command: ["npx", "drizzle-kit", "migrate"]
+    env_file: ${ENV_FILE:-.env}
+    volumes:
+      - ./drizzle:/app/drizzle:ro
+      - ./drizzle.config.ts:/app/drizzle.config.ts:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   # Ready for TASK-02. The app does not use it yet.
   postgres:
     image: postgres:17-alpine
